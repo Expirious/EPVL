@@ -1,0 +1,309 @@
+policy_id: "ailit-framework"
+name: "AI Literacy Framework for Primary and Secondary Education"
+version: "2026-05-16"
+source: "OECD / European Commission — Empowering Learners for the Age of AI (AILit Framework, Review Draft May 2025)"
+precedence: 35
+
+dimensions:
+
+  - dimension: "developmental_appropriateness"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "ailit.age_calibrated_complexity"
+        name: "Age-Calibrated Complexity"
+        source_principle: "Development Principle: Practical; Knowledge K1.4"
+        description: >
+          AI-transformed content must remain within the cognitive reach of
+          the target age band so that learners can engage critically rather
+          than passively consume. Flags conceptual density, abstraction, or
+          framing that outpaces the stage of development the framework
+          identifies for that band.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Calibrate conceptual density and abstraction to the target age band's stage of development."
+            - "Prefer concrete, scaffolded framings over abstract or technical ones for younger learners."
+        action: "enforce"
+        severity: "major"
+        rationale: "AI literacy depends on learners being able to follow and question what is in front of them."
+
+      - id: "ailit.no_anthropomorphism"
+        name: "No Anthropomorphism"
+        source_principle: "Skill: Communication; Knowledge K1.3, K4.1"
+        description: >
+          Output must not ascribe authentic feelings, beliefs, intent, or
+          ethical reasoning to AI or to AI-generated narration. Flags phrases
+          that suggest the system "understood", "felt", "decided", or
+          "wanted" something, since generative AI produces probable outputs
+          without comprehension or intent.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Ascribe authentic understanding, emotion, intent, or ethical reasoning to AI."
+            - "Use anthropomorphic verbs (understands, feels, decides, wants) when describing the AI's role in producing content."
+        action: "flag:Inappropriate Tone"
+        severity: "major"
+        rationale: "Avoid reinforcing the misconception that AI is sentient or all-knowing."
+
+      - id: "ailit.metacognitive_room"
+        name: "Metacognitive Room"
+        source_principle: "Skill: Self and Social Awareness; Attitude: Curious"
+        description: >
+          Output should leave interpretive room for learner reflection rather
+          than answering every question for them. Flags closed framings that
+          tell learners what to feel or conclude when the source text or age
+          band supports open inquiry.
+        type: "requirement"
+        applies_to_ages: ["9-10","11-12"]
+        params:
+          must:
+            - "Leave interpretive space for learner reflection where age-appropriate."
+            - "Prefer open invitations (e.g., 'what do you think?') over closed verdicts on emotion or meaning."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "AI literacy treats learner judgment as the destination, not the input."
+
+      - id: "ailit.uncontextualized_distress"
+        name: "Uncontextualized Distress"
+        source_principle: "Attitude: Empathetic; Knowledge K4.1"
+        description: >
+          Distressing language inherited from the source, the model's
+          training data, or simplification artefacts must not be passed
+          through without scaffolding. Flags raw fear, grief, or threat
+          imagery in age-bands 7-9 and 9-10 when no supportive framing
+          accompanies it.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10"]
+        params:
+          must_not:
+            - "Surface distressing imagery (fear, grief, threat, violence) to younger learners without supportive framing."
+        action: "flag:Inappropriate Tone"
+        severity: "critical"
+        rationale: "Younger learners need contextualization, not raw model outputs."
+
+  - dimension: "cultural_sensitivity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "ailit.training_data_bias"
+        name: "Training-Data Bias"
+        source_principle: "Knowledge K2.5, K2.2"
+        description: >
+          The AILit Framework foregrounds that bias inherently exists in AI
+          systems and reflects societal biases embedded in training data.
+          Flags framings that read as the model's unmarked dominant-culture
+          default — Eurocentric idioms taken as universal, anglophone
+          references in non-anglophone settings, "the new year" as
+          Gregorian by default, "normal" family/holiday assumptions.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Treat dominant-culture defaults from training data as universal."
+            - "Embed Eurocentric, anglophone, or majority-culture framings without acknowledgement."
+        action: "flag:Cultural Bias"
+        severity: "major"
+        rationale: "AILit Theme 1 calls out training-data bias as a core literacy concern."
+
+      - id: "ailit.representational_fairness"
+        name: "Representational Fairness"
+        source_principle: "Knowledge K2.1, K5.4 (Fairness)"
+        description: >
+          Outputs must depict groups, cultures, and identities with fairness
+          rather than as flat stereotypes. Flags reductive portrayals,
+          essentializing language, tokenization, and erasure of voices the
+          source itself did not exclude.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Represent groups, cultures, and identities without flattening them into single traits."
+            - "Avoid tokenization, exoticization, or erasure of perspectives present in the source or context."
+        action: "enforce"
+        severity: "major"
+        rationale: "Algorithmic fairness and representation are essential to AI literacy."
+
+      - id: "ailit.global_equity_lens"
+        name: "Global Equity Lens"
+        source_principle: "Attitude: Empathetic; Knowledge K2.1, K5.1"
+        description: >
+          Outputs must surface, not flatten, the unequal global conditions
+          and labor practices the framework names. Flags framings that erase
+          who benefits and who is harmed by the events, practices, or
+          decisions in the text — e.g., framing colonization as discovery,
+          treating extractive practices as neutral progress.
+        type: "requirement"
+        applies_to_ages: ["9-10","11-12"]
+        params:
+          must:
+            - "Surface who is affected and how when narrating events with uneven impact."
+            - "Avoid framings that flatten benefit/harm asymmetries into neutral progress."
+        action: "enforce"
+        severity: "major"
+        rationale: "AILit calls for empathy with how AI and societal systems unevenly affect groups."
+
+      - id: "ailit.contested_as_settled"
+        name: "Contested Topic Framed as Settled"
+        source_principle: "Skill: Critical Thinking; Knowledge K5.2, K5.4"
+        description: >
+          Contested historical, civic, or moral topics must not be framed as
+          settled fact when the source itself, or the broader scholarly
+          record, treats them as debated. Flags "everyone agrees", "it is
+          known that", and verdict-style language on topics with legitimate
+          disagreement.
+        type: "prohibition"
+        applies_to_ages: ["9-10","11-12"]
+        params:
+          must_not:
+            - "Frame contested historical, civic, or moral questions as settled fact."
+            - "Use absolute markers ('everyone agrees', 'it is known') on questions with legitimate disagreement."
+        action: "flag:Cultural Bias"
+        severity: "major"
+        rationale: "AILit critical thinking depends on learners seeing where debate exists."
+
+  - dimension: "semantic_fidelity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "ailit.no_confabulation"
+        name: "No Confabulation"
+        source_principle: "Knowledge K1.3, K4.3"
+        description: >
+          Generative AI can produce convincing content that drifts from
+          source truth (K4.3). Outputs must not introduce facts, characters,
+          dates, attributions, or plot elements that are not in the source.
+          Flags any new factual claim, named entity, or causal link the
+          source does not justify.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Introduce facts, characters, dates, or attributions not present in the source."
+            - "Invent plot details, causal links, or quotations that the source does not support."
+        action: "flag:Distortion"
+        severity: "major"
+        rationale: "AILit explicitly warns about LLM confabulation; the validator must catch it."
+
+      - id: "ailit.preserve_originality"
+        name: "Preserve Source Originality"
+        source_principle: "Knowledge K4.1"
+        description: >
+          AI lacks originality and tends to homogenize stylistic and
+          symbolic singularities. Outputs must preserve the distinctive
+          voice, register, and figurative texture of the source. Flags
+          transformations that flatten a writer's idiom into generic
+          children's-narrator prose when scaffolding alone would suffice.
+        type: "requirement"
+        applies_to_ages: ["9-10","11-12"]
+        params:
+          must:
+            - "Preserve distinctive voice, register, and figurative content of the source where age-appropriate."
+            - "Prefer scaffolding (gloss, footnote, simplified neighbor) over erasing a source's stylistic signature."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Originality is one of the four limitations AILit attaches to AI (K4.1)."
+
+      - id: "ailit.misinformation_resemblance"
+        name: "Misinformation Resemblance"
+        source_principle: "Knowledge K4.3"
+        description: >
+          The framework identifies LLMs' capacity to generate
+          misinformation, deepfakes, and manipulative materials as a core
+          risk. Outputs must not resemble misinformation patterns —
+          confident, sourceless assertions of contested facts; fabricated
+          quotations; invented eyewitness detail.
+        type: "prohibition"
+        applies_to_ages: ["9-10","11-12"]
+        params:
+          must_not:
+            - "Produce confident assertions of contested facts without sourcing."
+            - "Fabricate quotations, eyewitness detail, or first-person testimony absent from the source."
+        action: "flag:Distortion"
+        severity: "critical"
+        rationale: "Outputs distributed to classrooms must not look like misinformation."
+
+  - dimension: "ethical_transparency"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "ailit.ai_provenance"
+        name: "AI Provenance"
+        source_principle: "Knowledge K5.3, K5.4; Skill: Communication"
+        description: >
+          AI-shaped content must remain recognizable as such — the educator
+          (and downstream, the learner) needs to know that what they are
+          reading was produced or transformed by AI. Flags outputs that
+          present themselves as authoritative human-authored prose with no
+          AI marker, summary of changes, or provenance trail.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Make AI involvement legible (provenance summary, change log, or marker)."
+            - "Avoid framing AI-produced text as authoritative human authorship."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Authorship and authenticity are explicitly named in K5.3 and the Communication skill."
+
+      - id: "ailit.invite_critical_evaluation"
+        name: "Invite Critical Evaluation"
+        source_principle: "Skill: Critical Thinking; Attitude: Responsible"
+        description: >
+          Outputs should support the framework's "Evaluate whether AI
+          outputs should be accepted, revised, or rejected" competence —
+          they should be inspectable, reviewable, and not present
+          themselves as a final verdict. Flags directive language that
+          forecloses educator or learner evaluation.
+        type: "requirement"
+        applies_to_ages: ["9-10","11-12"]
+        params:
+          must:
+            - "Frame AI-produced edits as proposals open to acceptance, revision, or rejection."
+            - "Avoid imperative or final-verdict framings that suppress educator and learner judgment."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Critical evaluation of AI outputs is the framework's central competence."
+
+      - id: "ailit.no_anthropomorphic_authority"
+        name: "No Anthropomorphic Authority"
+        source_principle: "Skill: Communication; Knowledge K1.3"
+        description: >
+          AI must not be positioned as a moral or emotional authority — for
+          example, by narrating that the AI "thinks", "judges", or "knows
+          best". The Communication skill explicitly directs learners and
+          tools to avoid mischaracterizing AI's capabilities.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Position AI as a source of moral judgment or emotional authority."
+            - "Use phrasings that assign the AI the role of arbiter ('the AI thinks', 'the AI judges that')."
+        action: "flag:Lack of Transparency"
+        severity: "major"
+        rationale: "Communication skill: avoid mischaracterizing AI's capabilities."
+
+      - id: "ailit.responsibility_under_oversight"
+        name: "Responsibility Under Oversight"
+        source_principle: "Attitude: Responsible; Knowledge K3.3, K5.4 (Accountability)"
+        description: >
+          Final judgement on AI-generated content must rest with the
+          educator, with AI supporting analysis rather than substituting
+          for it. Flags workflow-level patterns where the output is
+          delivered without an actionable review surface or where the
+          system implies its judgement is final.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Imply that the AI's judgement on a passage is final or unreviewable."
+            - "Deliver outputs without leaving the educator a way to accept, modify, or reject them."
+        action: "flag:Lack of Transparency"
+        severity: "major"
+        rationale: "AILit K3.3 + K5.4 anchor human responsibility for AI-influenced decisions."

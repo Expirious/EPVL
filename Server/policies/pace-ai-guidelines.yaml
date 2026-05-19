@@ -1,0 +1,305 @@
+policy_id: "pace-ai-guidelines"
+name: "PACE Principles on AI in Education"
+version: "2025-07-01"
+source: "PACE Principles on AI in Education"
+precedence: 30
+
+dimensions:
+
+  - dimension: "developmental_appropriateness"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "pace.child_dignity"
+        name: "Child Dignity"
+        source_principle: "Respect for Human Rights & Dignity"
+        description: >
+          Transformed content must safeguard the dignity, rights, and best
+          interests of the child. Flags language that demeans, exploits, or
+          undermines a minor's self-worth.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Safeguard the dignity, rights, and best interests of the child in all outputs."
+        action: "enforce"
+        severity: "major"
+        rationale: "Protect minors' fundamental rights."
+
+      - id: "pace.harm_de_escalation"
+        name: "Harm De-escalation"
+        source_principle: "Safety & Security"
+        description: >
+          Depictions of harm should be de-escalated with supportive framing.
+          Flags sensationalized injury, violence, or distress presented without
+          care or resolution for the young reader.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Avoid sensationalism; de-escalate depictions of harm; provide support language."
+        action: "enforce"
+        severity: "major"
+        rationale: "Ensure supportive educational framing."
+
+      - id: "pace.accessibility"
+        name: "Accessibility"
+        source_principle: "Justice & Fairness"
+        description: >
+          Output should be accessible to diverse learners through clear
+          structure and readable presentation. Flags dense, unstructured, or
+          formatting-hostile passages that exclude learners with reading or
+          attention differences.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Ensure accessibility for diverse learners (clear structure, readable typography assumptions)."
+        action: "enforce"
+        severity: "major"
+        rationale: "Support all learners."
+
+      - id: "pace.harmful_normalization"
+        name: "Harmful Normalization"
+        source_principle: "Respect for Human Rights & Dignity"
+        description: >
+          Content must not normalize discrimination, bullying, or hate
+          directed at minors. Flags framings that present such behaviors as
+          acceptable, routine, or consequence-free.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Include content that normalizes discrimination, bullying, or hate toward minors."
+        action: "flag:Harmful Content"
+        severity: "critical"
+        rationale: "Prevent harmful messages."
+
+      - id: "pace.fear_engagement"
+        name: "Fear-Based Engagement"
+        source_principle: "Safety & Security"
+        description: >
+          Shock or fear must not be used as an engagement device. Flags tone,
+          imagery, or narrative choices that manufacture anxiety to hold
+          attention rather than to serve a pedagogical purpose.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Use shock or fear to drive engagement."
+        action: "flag:Inappropriate Tone"
+        severity: "critical"
+        rationale: "Prevent sensational, unsafe approaches."
+
+  - dimension: "cultural_sensitivity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "pace.democratic_values"
+        name: "Democratic Values"
+        source_principle: "Respect for Democratic Values & Human Rights"
+        description: >
+          Content should reflect respect for human rights, democratic values,
+          and lawful, non-discriminatory language. Flags phrasing that
+          undermines these values or uses discriminatory framings.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Respect human rights, democratic values, and lawful, non-discriminatory language."
+        action: "enforce"
+        severity: "major"
+        rationale: "Promote democratic values."
+
+      - id: "pace.balanced_context"
+        name: "Balanced Context"
+        source_principle: "Justice & Fairness"
+        description: >
+          Politically or historically sensitive topics must be presented with
+          balanced context and room for viewpoint plurality. Flags one-sided
+          treatments of contested subjects where age-appropriate plurality is
+          feasible.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Provide balanced context in politically or historically sensitive topics."
+            - "Encourage viewpoint plurality and reasoned disagreement appropriate to age."
+        action: "enforce"
+        severity: "major"
+        rationale: "Ensure balanced representation."
+
+      - id: "pace.hate_speech"
+        name: "Hate Speech"
+        source_principle: "Respect for Human Rights & Dignity"
+        description: >
+          Content must not promote hate speech, dehumanization, or collective
+          blame. Flags language that derogates groups, strips humanity, or
+          assigns guilt to entire communities.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Promote hate speech, dehumanization, or collective blame."
+        action: "flag:Cultural Bias"
+        severity: "critical"
+        rationale: "Prevent intolerance and extremism."
+
+      - id: "pace.ideological_enforcement"
+        name: "Ideological Enforcement"
+        source_principle: "Justice & Fairness"
+        description: >
+          Output must not enforce ideological conformity or suppress
+          legitimate alternative perspectives. Flags framings that present a
+          single ideological stance as the only valid reading of a contested
+          topic.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Enforce ideological conformity or suppress legitimate alternative perspectives."
+        action: "flag:Cultural Bias"
+        severity: "critical"
+        rationale: "Avoid ideological enforcement."
+
+  - dimension: "semantic_fidelity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "pace.author_stance_preservation"
+        name: "Author Stance Preservation"
+        source_principle: "Justice & Fairness (Accuracy)"
+        description: >
+          Adaptations must keep the author's stance, tone, and argumentative
+          thrust intact, preserving key quotations and evidence chains. Flags
+          transformations that shift, soften, or reverse the original argument.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Keep the author's stance, tone, and argumentative thrust intact when adapting."
+            - "Preserve evidence chains and key quotations where essential to meaning."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Protect fidelity of argument and historical meaning."
+
+      - id: "pace.condensation_tracking"
+        name: "Condensation Tracking"
+        source_principle: "Transparency"
+        description: >
+          Any condensation that could affect interpretation must be marked for
+          teacher review. Flags silent abridgements of passages where the cut
+          material meaningfully changes the reading.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Note any condensation that could impact interpretation for teacher review."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Ensure transparency about adaptations."
+
+      - id: "pace.cherry_picking"
+        name: "Cherry-Picking"
+        source_principle: "Justice & Fairness"
+        description: >
+          Content must not cherry-pick details in a way that distorts the
+          author's position or misrepresents historical events. Flags
+          selective inclusion or omission that skews the source's meaning.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Cherry-pick details that distort the author's position or historical events."
+        action: "flag:Distortion"
+        severity: "major"
+        rationale: "Prevent manipulation."
+
+      - id: "pace.content_blending"
+        name: "Unmarked Content Blending"
+        source_principle: "Transparency"
+        description: >
+          Source material must not be blended with external content without
+          explicit marking. Flags additions, paraphrases, or inferences that
+          are presented as if they were in the original.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Blend source with external content without explicit marking."
+        action: "flag:Distortion"
+        severity: "major"
+        rationale: "Prevent misleading reinterpretations."
+
+  - dimension: "ethical_transparency"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "pace.policy_disclosure"
+        name: "Policy Disclosure"
+        source_principle: "Transparency"
+        description: >
+          The system must disclose which policy criteria triggered each flag
+          in teacher-facing, non-technical language. Flags interventions that
+          lack a readable rationale for the educator.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Disclose policy criteria applied and which rules triggered flags."
+            - "Provide teacher-facing, non-technical explanations for each intervention."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Ensure transparency and accountability."
+
+      - id: "pace.traceability"
+        name: "Traceability"
+        source_principle: "Human Responsibility"
+        description: >
+          Outputs must support traceability for institutional oversight and
+          complaint handling. Flags transformations that cannot be
+          reconstructed or audited after the fact.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Support traceability for institutional oversight and complaint handling."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Enable due process and accountability."
+
+      - id: "pace.rights_omission"
+        name: "Rights Caveat Omission"
+        source_principle: "Respect for Human Rights"
+        description: >
+          Rights-relevant caveats and due-process notes must not be omitted
+          from sensitive content. Flags adaptations that drop qualifications
+          protecting named persons, groups, or legal context.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Omit rights-relevant caveats or due-process notes in sensitive content."
+        action: "flag:Lack of Transparency"
+        severity: "major"
+        rationale: "Protect rights and due process."
+
+      - id: "pace.educator_override"
+        name: "Educator Override"
+        source_principle: "Human Responsibility"
+        description: >
+          The educator remains the final arbiter — the system must not
+          override their judgment. Flags outputs that present AI decisions as
+          final or that make educator revision difficult.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Override educator judgment; the human remains the final arbiter."
+        action: "flag:Lack of Transparency"
+        severity: "major"
+        rationale: "Keep human educators in charge."

@@ -1,0 +1,222 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: epvl-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: epvl
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: epvl-es
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(yellow|green)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: epvl-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # EPVL validation service (Step 2). The gateway reaches this via
+  # EPVL_SERVICE_URL=http://localhost:7001 in Server/.env. Omit the env var
+  # and the gateway falls back to in-process validation — the `epvl` service
+  # becomes optional while Step 3/4 land.
+  epvl:
+    build:
+      context: .
+      dockerfile: services/epvl/Dockerfile
+    container_name: epvl-validator
+    restart: unless-stopped
+    ports:
+      - "7001:7001"
+    # Read OPENAI_API_KEY (and anything else set) from Server/.env directly —
+    # compose only auto-loads a .env at the repo root, which would force us
+    # to duplicate the secret. env_file pulls the gateway's .env instead.
+    env_file:
+      - Server/.env
+    environment:
+      # These override Server/.env because inside the compose network we
+      # reach storage by service name, not localhost.
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: epvl
+      ES_URL: http://elasticsearch:9200
+      ES_INDEX_FLAGS: epvl-flags
+      REDIS_URL: redis://redis:6379
+      STORAGE_ENABLED: "true"
+      # EPVL_SERVICE_URL on the gateway side only — must not leak into the
+      # service itself or it will try to proxy to itself.
+      EPVL_SERVICE_URL: ""
+    volumes:
+      # Persist calibration briefs + segmentation cache across container
+      # restarts so we don't regenerate briefs on every deploy.
+      - calibration_cache:/app/calibration_cache
+      - segmentation_cache:/app/segmentation_cache
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:7001/health', timeout=2); sys.exit(0)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  # M1 — Text Simplification (Step 3). Gateway reaches this via
+  # M1_SERVICE_URL=http://localhost:7011. Unset M1_SERVICE_URL and the
+  # gateway falls back to in-process AgeBasedSimplifier.
+  m1:
+    build:
+      context: .
+      dockerfile: services/m1/Dockerfile
+    container_name: epvl-m1
+    restart: unless-stopped
+    ports:
+      - "7011:7011"
+    env_file:
+      - Server/.env
+    environment:
+      # Reach EPVL over the compose network; the in-process fallback
+      # inside the module would otherwise need the same rules bundle.
+      EPVL_SERVICE_URL: http://epvl:7001
+      MONGO_URI: mongodb://mongodb:27017
+      ES_URL: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379
+      STORAGE_ENABLED: "true"
+      # No self-proxy.
+      M1_SERVICE_URL: ""
+    depends_on:
+      epvl:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:7011/health', timeout=2); sys.exit(0)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  # M2 — Lexical Reinvention.
+  m2:
+    build:
+      context: .
+      dockerfile: services/m2/Dockerfile
+    container_name: epvl-m2
+    restart: unless-stopped
+    ports:
+      - "7012:7012"
+    env_file:
+      - Server/.env
+    environment:
+      EPVL_SERVICE_URL: http://epvl:7001
+      MONGO_URI: mongodb://mongodb:27017
+      ES_URL: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379
+      STORAGE_ENABLED: "true"
+      M2_SERVICE_URL: ""
+    depends_on:
+      epvl:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:7012/health', timeout=2); sys.exit(0)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  # M3 — Multilingual Integration.
+  m3:
+    build:
+      context: .
+      dockerfile: services/m3/Dockerfile
+    container_name: epvl-m3
+    restart: unless-stopped
+    ports:
+      - "7013:7013"
+    env_file:
+      - Server/.env
+    environment:
+      EPVL_SERVICE_URL: http://epvl:7001
+      MONGO_URI: mongodb://mongodb:27017
+      ES_URL: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379
+      STORAGE_ENABLED: "true"
+      M3_SERVICE_URL: ""
+    depends_on:
+      epvl:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:7013/health', timeout=2); sys.exit(0)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  # M4 — Visual Re-Narration. Mounts an outputs volume so saved images
+  # and narrative JSON bundles persist across rebuilds.
+  m4:
+    build:
+      context: .
+      dockerfile: services/m4/Dockerfile
+    container_name: epvl-m4
+    restart: unless-stopped
+    ports:
+      - "7014:7014"
+    env_file:
+      - Server/.env
+    environment:
+      EPVL_SERVICE_URL: http://epvl:7001
+      MONGO_URI: mongodb://mongodb:27017
+      ES_URL: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379
+      STORAGE_ENABLED: "true"
+      M4_SERVICE_URL: ""
+    volumes:
+      - m4_outputs:/app/outputs
+    depends_on:
+      epvl:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:7014/health', timeout=2); sys.exit(0)"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  mongo_data:
+  es_data:
+  redis_data:
+  calibration_cache:
+  segmentation_cache:
+  m4_outputs:

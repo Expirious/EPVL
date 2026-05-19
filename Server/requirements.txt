@@ -1,0 +1,27 @@
+# EPVL-UI-EDITION Requirements
+# Python 3.13+ recommended
+
+# Core Dependencies
+openai>=1.108.1
+python-dotenv>=1.1.0
+aiohttp>=3.11.14
+pyyaml>=6.0.0
+
+# Web Server Dependencies
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# Storage Infrastructure (Step 1: compose-backed services)
+pymongo>=4.7.0
+elasticsearch>=8.13.0,<9.0.0
+redis>=5.0.0
+
+# EPVL service client (Step 2: extracted validator over HTTP)
+httpx>=0.27.0
+
+# Optional but recommended for development
+# Uncomment if needed:
+# langchain-openai>=0.3.14  # For advanced LangChain integration
+# pytest>=7.4.0             # For testing
+# black>=23.0.0             # For code formatting
+# pylint>=2.17.0            # For linting

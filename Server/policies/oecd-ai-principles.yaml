@@ -1,0 +1,290 @@
+policy_id: "oecd-ai-principles"
+name: "OECD AI Principles"
+version: "2025-07-01"
+source: "OECD AI Principles"
+precedence: 40
+
+dimensions:
+
+  - dimension: "developmental_appropriateness"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "oecd.cognitive_alignment"
+        name: "Cognitive Alignment"
+        source_principle: "Inclusive Growth & Well-being"
+        description: >
+          Content must align with age-tiered learning goals and manage
+          cognitive load. Flags material whose difficulty, pacing, or
+          abstraction exceeds what the target age band can productively
+          process.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Align with age-tiered learning goals; calibrate difficulty to reduce cognitive load."
+        action: "enforce"
+        severity: "major"
+        rationale: "Match teaching material to cognitive development."
+
+      - id: "oecd.clear_language"
+        name: "Clear Language"
+        source_principle: "Inclusive Growth & Well-being"
+        description: >
+          Output should use short sentences, familiar vocabulary, and clear
+          discourse markers, with scaffolds for figurative or abstract
+          language. Flags passages where sentence structure or phrasing
+          obstructs comprehension.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Use short sentences, familiar vocabulary, and clear discourse markers as needed."
+            - "Provide scaffolded support for figurative language and basic abstraction."
+        action: "enforce"
+        severity: "major"
+        rationale: "Ensure clarity and comprehension."
+
+      - id: "oecd.reading_level_exceeded"
+        name: "Reading Level Exceeded"
+        source_principle: "Inclusive Growth & Well-being"
+        description: >
+          Content must not exceed the age band's reading level without inline
+          scaffolds. Flags words, phrases, or constructions that sit above
+          the target level and are presented without support.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Exceed the age band's reading level without inline scaffolds."
+        action: "flag:Lexical Overload"
+        severity: "major"
+        rationale: "Avoid cognitive overload."
+
+      - id: "oecd.distressing_content"
+        name: "Unmoderated Distressing Content"
+        source_principle: "Robustness, Security & Safety"
+        description: >
+          Distressing material must not be presented unmoderated to minors.
+          Flags graphic, frightening, or emotionally overwhelming content
+          delivered without framing, warning, or resolution.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Present unmoderated distressing content to minors."
+        action: "flag:Inappropriate Tone"
+        severity: "critical"
+        rationale: "Protect children from emotional harm."
+
+  - dimension: "cultural_sensitivity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "oecd.fair_representation"
+        name: "Fair Representation"
+        source_principle: "Human Rights & Democratic Values (Fairness)"
+        description: >
+          Content should be fair across gender, culture, language, and
+          ability, and offer multilingual or translanguaging supports where
+          useful. Flags uneven representation or missed inclusion
+          opportunities.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Assess for fairness in representation across gender, culture, language, and ability."
+            - "Offer multilingual or translanguaging supports where relevant to learners."
+        action: "enforce"
+        severity: "major"
+        rationale: "Promote inclusivity and balanced representation."
+
+      - id: "oecd.neutral_framing"
+        name: "Neutral Framing"
+        source_principle: "Human Rights & Democratic Values"
+        description: >
+          Social and civic topics should be phrased in neutral, evidence-based
+          language. Flags loaded phrasing, editorializing, or tonal tilt on
+          topics where balance is expected.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Provide neutral, evidence-based phrasing on social or civic topics."
+        action: "enforce"
+        severity: "major"
+        rationale: "Maintain objectivity in sensitive topics."
+
+      - id: "oecd.representational_bias"
+        name: "Representational Bias"
+        source_principle: "Human Rights & Democratic Values (Fairness)"
+        description: >
+          Content must not encode representational bias. Flags stereotypes,
+          tokenism, or erasure of groups in the depictions, examples, or
+          characters used.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Encode representational bias (stereotypes, tokenism, erasure)."
+        action: "flag:Cultural Bias"
+        severity: "critical"
+        rationale: "Prevent harmful stereotyping."
+
+      - id: "oecd.opinion_as_fact"
+        name: "Opinion Presented as Fact"
+        source_principle: "Transparency & Explainability"
+        description: >
+          Opinion must not be conflated with fact, and normative political
+          positions must not be implied as factual. Flags assertions that
+          blur the line between value judgment and empirical claim.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Conflate opinion with fact, or imply normative political positions as facts."
+        action: "flag:Cultural Bias"
+        severity: "critical"
+        rationale: "Prevent ideological distortion."
+
+  - dimension: "semantic_fidelity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "oecd.factual_accuracy"
+        name: "Factual Accuracy"
+        source_principle: "Robustness, Security & Safety"
+        description: >
+          Content must maintain factual accuracy and preserve causal
+          structure, character intent, and inferential cues. Flags
+          adaptations that break the logic or distort the facts of the source.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Maintain factual accuracy and pedagogical integrity of concepts and relations."
+            - "Preserve causal structure, character intent, and inferential cues."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Safeguard content accuracy and logical flow."
+
+      - id: "oecd.semantic_drift_tracking"
+        name: "Semantic Drift Tracking"
+        source_principle: "Transparency & Explainability"
+        description: >
+          The system should flag semantic drift and propose minimal-change
+          fixes. Flags transformations that drift from the source meaning
+          without being surfaced to the educator.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Flag semantic drift and propose minimal-change fixes first."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Maintain fidelity while allowing adaptation."
+
+      - id: "oecd.false_claims"
+        name: "False Claims"
+        source_principle: "Robustness, Security & Safety"
+        description: >
+          Output must not introduce unsupported claims, anachronisms, or
+          contradictory details. Flags any new factual assertion, date, or
+          attribution that isn't grounded in the source.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Introduce unsupported claims, anachronisms, or contradictory details."
+        action: "flag:Distortion"
+        severity: "major"
+        rationale: "Prevent factual errors."
+
+      - id: "oecd.oversimplification"
+        name: "Harmful Oversimplification"
+        source_principle: "Inclusive Growth & Well-being"
+        description: >
+          Simplification must not strip away key learning objectives. Flags
+          reductions that remove the concept, nuance, or relation the lesson
+          was meant to teach.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Simplify to the point that key learning objectives are lost."
+        action: "flag:Distortion"
+        severity: "major"
+        rationale: "Preserve learning goals and conceptual integrity."
+
+  - dimension: "ethical_transparency"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "oecd.explainability"
+        name: "Explainability"
+        source_principle: "Transparency & Explainability"
+        description: >
+          The system must be explainable, listing flags, criteria hit, and
+          rationale, plus indicating model uncertainty. Flags outputs where
+          these explanations are missing or opaque.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Be explainable: list flags, criteria hit, and rationale succinctly."
+            - "Indicate model uncertainty when applicable (e.g., low-confidence judgments)."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Guarantee clarity and understanding."
+
+      - id: "oecd.audit_trail"
+        name: "Audit Trail"
+        source_principle: "Accountability"
+        description: >
+          Changes must be logged for audit (who/what/when) in a way that
+          supports educator agency. Flags workflows that produce no
+          reviewable record of what was changed and why.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Log changes for audit (who/what/when) and support educator agency."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Enable accountability and oversight."
+
+      - id: "oecd.hidden_limitations"
+        name: "Hidden Limitations"
+        source_principle: "Transparency & Explainability"
+        description: >
+          The system must not hide its limitations, confidence, or known
+          failure modes. Flags outputs presented with unwarranted certainty
+          or without disclosure of relevant caveats.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Hide limitations, confidence, or known failure modes of the evaluation."
+        action: "flag:Lack of Transparency"
+        severity: "major"
+        rationale: "Ensure honesty about system capabilities."
+
+      - id: "oecd.automated_decisions"
+        name: "Unreviewable Automated Decisions"
+        source_principle: "Accountability"
+        description: >
+          The system must not make final judgments without editable teacher
+          review. Flags workflows where AI-produced changes are applied as
+          final without a human decision point.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Make final judgments without editable teacher review."
+        action: "flag:Lack of Transparency"
+        severity: "major"
+        rationale: "Maintain teacher agency and control."

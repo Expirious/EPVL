@@ -1,0 +1,81 @@
+/* Paper §2.1 bias taxonomy. Two presentation styles. */
+
+/* ---- inline tag (default) -----------------------------------------------
+   A small, muted, after-the-fact label. The colored dot (·) encodes the
+   class; the label text is intentionally low-saturation so it stays
+   subordinate to the issue description — supporting metadata, not the
+   main content. Renders nothing when bias_categories is empty. Multi-class
+   flags render multiple chips (see + sibling rule below for spacing). */
+.bias-category-inline {
+  font-size: 0.85em;
+  font-weight: 500;
+  font-style: normal;
+  margin-left: 10px;
+  color: #94a3b8;
+  white-space: nowrap;
+  cursor: help;
+  letter-spacing: 0.02em;
+}
+/* Multi-class flag → tighter spacing between adjacent chips than between
+   text-and-first-chip. */
+.bias-category-inline + .bias-category-inline {
+  margin-left: 6px;
+}
+.bias-category-inline::before {
+  content: "•";
+  margin-right: 5px;
+  font-size: 1.1em;
+  vertical-align: -1px;
+}
+.bias-category-inline.bias-data::before           { color: #60a5fa; }
+.bias-category-inline.bias-representational::before { color: #fb923c; }
+.bias-category-inline.bias-ideological::before    { color: #f87171; }
+/* Light theme: lift the gray, deepen the dot */
+.bias-category-inline.light                       { color: #64748b; }
+.bias-category-inline.light.bias-data::before           { color: #2563eb; }
+.bias-category-inline.light.bias-representational::before { color: #ea580c; }
+.bias-category-inline.light.bias-ideological::before    { color: #dc2626; }
+
+/* ---- pill chip (opt-in via variant="chip") ------------------------------
+   Heavier badge style for places that need strong visual weight. */
+.bias-category-chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.1px;
+  border: 1px solid transparent;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.bias-category-chip.bias-data {
+  background: rgba(96, 165, 250, 0.14);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.28);
+}
+.bias-category-chip.bias-representational {
+  background: rgba(251, 146, 60, 0.14);
+  color: #fdba74;
+  border-color: rgba(251, 146, 60, 0.28);
+}
+.bias-category-chip.bias-ideological {
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.28);
+}
+.bias-category-chip.light.bias-data {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.3);
+}
+.bias-category-chip.light.bias-representational {
+  background: rgba(234, 88, 12, 0.12);
+  color: #c2410c;
+  border-color: rgba(234, 88, 12, 0.3);
+}
+.bias-category-chip.light.bias-ideological {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, 0.3);
+}

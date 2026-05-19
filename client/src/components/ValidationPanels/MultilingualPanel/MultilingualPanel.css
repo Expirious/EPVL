@@ -1,0 +1,682 @@
+/* ============================================
+   MODULE 3: MULTILINGUAL INTEGRATION STYLES
+   Teal/Green theme with stage navigation
+   ============================================ */
+
+:root {
+  --module3-primary: #93c5fd;      /* blue-300 - matches panel gradient */
+  --module3-primary-light: #bfdbfe; /* blue-200 */
+  --module3-primary-dark: #60a5fa;  /* blue-400 */
+  --module3-accent: #c4b5fd;        /* purple-300 - matches panel gradient */
+  --module3-accent-light: #ddd6fe;  /* purple-200 */
+  --module3-bg: rgba(147, 197, 253, 0.05);
+  --module3-border: rgba(147, 197, 253, 0.2);
+}
+
+/* ============================================
+   STAGE NAVIGATION - LEFT PANEL COMPACT
+   ============================================ */
+
+.multilingual-stage-selector-left {
+  padding: 0.375rem 0.875rem 0.125rem 0.875rem;
+  background-color: rgba(30, 41, 59, 0.6);
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.stage-navigation-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Ensure text labels are clickable in multilingual panel */
+.multilingual-panel .text-label,
+.multilingual-panel .text-label-collapsed {
+  cursor: pointer !important;
+  user-select: none !important;
+  pointer-events: auto !important;
+}
+
+.multilingual-panel .text-label:hover {
+  color: #93c5fd !important;
+  border-bottom-color: rgba(96, 165, 250, 0.5) !important;
+}
+
+.multilingual-panel .text-label-collapsed:hover {
+  background-color: rgba(30, 41, 59, 0.8) !important;
+  color: #93c5fd !important;
+}
+
+.stage-button-compact {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem 0.875rem;
+  background: rgba(51, 65, 85, 0.4);
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #d1d5db;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex: 1;
+}
+
+.stage-button-compact:hover {
+  border-color: var(--module3-primary);
+  background: rgba(147, 197, 253, 0.15);
+  color: #e5e7eb;
+}
+
+.stage-button-compact.active {
+  background: linear-gradient(to right, #93c5fd, #c4b5fd);
+  border-color: var(--module3-primary);
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.language-metadata {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.language-badge,
+.age-badge {
+  padding: 0.375rem 0.875rem;
+  background: white;
+  border: 2px solid var(--module3-border);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--module3-primary-dark);
+}
+
+.language-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* ============================================
+   INTEGRATION METADATA PANEL
+   ============================================ */
+
+.integration-metadata-panel {
+  background: var(--module3-bg);
+  border: 2px solid var(--module3-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.integration-metadata-panel h4 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  font-weight: 700;
+  background: linear-gradient(to right, #93c5fd, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.metadata-grid {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.metadata-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.metadata-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93c5fd;
+  opacity: 1;
+}
+
+.metadata-value {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+.metadata-multiline {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #e5e7eb;
+}
+
+/* ============================================
+   TARGET LANGUAGE WORD HIGHLIGHTING
+   ============================================ */
+
+.target-language-word {
+  color: var(--module3-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--module3-primary-light);
+  text-decoration-thickness: 2px;
+  cursor: help;
+  transition: all 0.2s ease;
+}
+
+.target-language-word:hover {
+  background-color: var(--module3-bg);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.25rem;
+  margin: -0.125rem -0.25rem;
+}
+
+/* ============================================
+   STAGE COMPARISON VIEW
+   ============================================ */
+
+.stage-comparison-toggle {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--module3-bg);
+  border-bottom: 2px solid var(--module3-border);
+}
+
+.comparison-mode-button {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  background: white;
+  border: 2px solid var(--module3-border);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--module3-primary-dark);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.comparison-mode-button:hover {
+  border-color: var(--module3-primary);
+  background: var(--module3-bg);
+}
+
+.comparison-mode-button.active {
+  background: var(--module3-primary);
+  border-color: var(--module3-primary);
+  color: white;
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.2);
+}
+
+.stage-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.stage-column {
+  border: 2px solid var(--module3-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.stage-column h4 {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--module3-primary);
+  color: white;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ============================================
+   LIGHT THEME OVERRIDES
+   ============================================ */
+
+.validation-panel-container.light.multilingual-panel {
+  --module3-primary: #60a5fa;      /* blue-400 for better contrast in light mode */
+  --module3-primary-light: #93c5fd; /* blue-300 */
+  --module3-primary-dark: #3b82f6;  /* blue-500 */
+  --module3-accent: #a78bfa;        /* purple-400 */
+  --module3-accent-light: #c4b5fd;  /* purple-300 */
+  --module3-bg: rgba(147, 197, 253, 0.08);
+  --module3-border: rgba(147, 197, 253, 0.25);
+}
+
+.validation-panel-container.light .multilingual-stage-selector-left {
+  background-color: rgba(248, 250, 252, 0.8);
+  padding: 0.375rem 0.875rem 0.125rem 0.875rem;
+  margin-bottom: -0.25rem;
+}
+
+.validation-panel-container.light .stage-button-compact {
+  background: rgba(226, 232, 240, 0.6);
+  border-color: rgba(203, 213, 225, 0.7);
+  color: #1e293b;
+}
+
+.validation-panel-container.light .stage-button-compact:hover {
+  border-color: var(--module3-primary);
+  background: rgba(147, 197, 253, 0.25);
+  color: #1e293b;
+}
+
+.validation-panel-container.light .stage-button-compact.active {
+  background: linear-gradient(to right, #60a5fa, #a78bfa);
+  border-color: var(--module3-primary);
+  color: white;
+}
+
+.validation-panel-container.light .language-badge,
+.validation-panel-container.light .age-badge {
+  background: #ffffff;
+  border-color: var(--module3-border);
+  color: var(--module3-primary-dark);
+}
+
+.validation-panel-container.light .integration-metadata-panel {
+  background: var(--module3-bg);
+  border-color: var(--module3-border);
+}
+
+.validation-panel-container.light .integration-metadata-panel h4 {
+  color: var(--module3-primary-dark);
+}
+
+.validation-panel-container.light .metadata-label {
+  color: var(--module3-primary);
+}
+
+.validation-panel-container.light .details-section h4 {
+  color: var(--module3-primary-dark);
+}
+
+.validation-panel-container.light .detail-item {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.validation-panel-container.light .detail-item strong {
+  color: var(--module3-primary-dark);
+}
+
+.validation-panel-container.light .dimension-summary-card {
+  background-color: rgba(255, 255, 255, 0.6);
+  border-color: rgba(147, 197, 253, 0.3);
+}
+
+.validation-panel-container.light .dimension-summary-card:hover {
+  border-color: var(--module3-primary);
+  background-color: rgba(147, 197, 253, 0.15);
+}
+
+.validation-panel-container.light .dimension-summary-header h5 {
+  color: #1e293b;
+}
+
+.validation-panel-container.light .dimension-summary-stats {
+  color: #64748b;
+}
+
+.validation-panel-container.light .synthesis-text {
+  background-color: rgba(147, 197, 253, 0.1);
+  border-color: rgba(147, 197, 253, 0.3);
+  color: #1e293b;
+}
+
+/* ============================================
+   DARK THEME ENHANCEMENTS
+   ============================================ */
+
+.validation-panel-container.dark.multilingual-panel {
+  --module3-bg: rgba(147, 197, 253, 0.08);
+  --module3-border: rgba(147, 197, 253, 0.3);
+}
+
+.validation-panel-container.dark .multilingual-stage-selector-left {
+  background-color: rgba(30, 41, 59, 0.6);
+}
+
+.validation-panel-container.dark .stage-button-compact {
+  background: rgba(51, 65, 85, 0.4);
+  border-color: rgba(71, 85, 105, 0.5);
+  color: #d1d5db;
+}
+
+.validation-panel-container.dark .stage-button-compact:hover {
+  border-color: var(--module3-primary);
+  background: rgba(147, 197, 253, 0.15);
+  color: #e5e7eb;
+}
+
+.validation-panel-container.dark .stage-button-compact.active {
+  background: linear-gradient(to right, #93c5fd, #c4b5fd);
+  border-color: var(--module3-primary);
+  color: #1e293b;
+}
+
+.validation-panel-container.dark .language-badge,
+.validation-panel-container.dark .age-badge {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--module3-border);
+}
+
+.validation-panel-container.dark .integration-metadata-panel {
+  background: rgba(20, 184, 166, 0.05);
+  border-color: var(--module3-border);
+}
+
+/* ============================================
+   DETAILS VIEW
+   ============================================ */
+
+.details-view {
+  padding: 1rem;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.details-section {
+  margin-bottom: 2rem;
+}
+
+.details-section h4 {
+  margin: 0 0 1rem 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #93c5fd;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.3);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.detail-item {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background-color: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #e5e7eb;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.detail-item strong {
+  color: #e5e7eb;
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+/* Dimension Summary Grid */
+.dimension-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.dimension-summary-card {
+  padding: 1rem;
+  background-color: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  transition: all 0.3s ease;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.dimension-summary-card:hover {
+  border-color: #93c5fd;
+  background-color: rgba(147, 197, 253, 0.05);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dimension-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.dimension-summary-header h5 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e5e7eb;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.dimension-summary-stats {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: #e5e7eb;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.dimension-summary-stats span {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.synthesis-text {
+  padding: 1.25rem;
+  background-color: rgba(147, 197, 253, 0.05);
+  border: 1px solid rgba(147, 197, 253, 0.2);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #e5e7eb;
+  white-space: pre-wrap;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .multilingual-stage-selector-left {
+    padding: 0.625rem 0.875rem;
+  }
+
+  .stage-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .stage-navigation-compact {
+    gap: 0.25rem;
+  }
+
+  .language-metadata {
+    flex-wrap: wrap;
+  }
+
+  .metadata-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stage-button-compact {
+    padding: 0.3125rem 0.625rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* ============================================
+   ANIMATION ENHANCEMENTS
+   ============================================ */
+
+/* Removed pulse animation for cleaner, simpler design */
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+.stage-button-compact:focus-visible,
+.comparison-mode-button:focus-visible {
+  outline: 3px solid var(--module3-primary);
+  outline-offset: 2px;
+}
+
+.target-language-word:focus-visible {
+  outline: 2px solid var(--module3-primary);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .stage-button-compact,
+  .language-badge,
+  .age-badge {
+    border-width: 3px;
+  }
+
+  .stage-button-compact.active {
+    border-width: 4px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .stage-button-compact,
+  .comparison-mode-button,
+  .target-language-word {
+    transition: none;
+  }
+}
+
+/* ── Flag progress strip ───────────────────────────────────────────────────
+   One clickable dot per flag in the current stage, sitting right under the
+   tab bar. Reviewed flags are filled, the current flag is ringed, unreviewed
+   are hollow. Hover lifts the dot slightly to telegraph that it's clickable. */
+.multilingual-flag-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #374151;
+  flex-wrap: wrap;
+}
+.multilingual-flag-progress.light {
+  border-bottom-color: #e5e7eb;
+}
+.multilingual-flag-progress-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  opacity: 0.6;
+}
+.multilingual-flag-progress.light .multilingual-flag-progress-label {
+  color: #475569;
+  opacity: 1;
+}
+.multilingual-flag-progress-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.multilingual-flag-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.55);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.multilingual-flag-dot:hover {
+  transform: scale(1.25);
+  border-color: rgba(96, 165, 250, 0.8);
+}
+.multilingual-flag-dot.reviewed {
+  background: #10b981;
+  border-color: #10b981;
+}
+.multilingual-flag-dot.current {
+  background: #60a5fa;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22);
+}
+.multilingual-flag-dot.current.reviewed {
+  background: #10b981;
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+}
+.multilingual-flag-dot:focus-visible {
+  outline: 2px solid rgba(96, 165, 250, 0.7);
+  outline-offset: 2px;
+}
+.multilingual-flag-progress.light .multilingual-flag-dot {
+  border-color: rgba(71, 85, 105, 0.5);
+}
+.multilingual-flag-progress.light .multilingual-flag-dot.reviewed,
+.multilingual-flag-progress.light .multilingual-flag-dot.current.reviewed {
+  background: #059669;
+  border-color: #059669;
+}
+.multilingual-flag-progress.light .multilingual-flag-dot.current {
+  background: #2563eb;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+/* ── Stage button ready/pending indicators ─────────────────────────────────
+   Inserted ✓ / spinner on each stage button so the educator sees which
+   stage is reviewable. Pending stages are also `disabled` to block
+   navigation. */
+.stage-button-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-button-compact:disabled,
+.stage-button-compact.pending {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.stage-button-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.validation-panel-container.light .stage-button-check { background: #059669; }
+.stage-button-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid rgba(96, 165, 250, 0.35);
+  border-top-color: #60a5fa;
+  border-radius: 50%;
+  animation: stage-button-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+.validation-panel-container.light .stage-button-spinner {
+  border-color: rgba(37, 99, 235, 0.25);
+  border-top-color: #2563eb;
+}
+@keyframes stage-button-spin {
+  to { transform: rotate(360deg); }
+}

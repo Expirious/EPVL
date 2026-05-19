@@ -1,0 +1,167 @@
+/* ============================================ */
+/* TEXT COMPARISON PANEL (LEFT SIDE) */
+/* ============================================ */
+
+/* Left Panel - Text Comparison */
+.text-comparison-panel {
+  width: 50%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.text-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Draggable Divider */
+.text-divider {
+  height: 6px;
+  background-color: rgba(71, 85, 105, 0.3);
+  cursor: ns-resize;
+  transition: background-color 0.2s;
+  flex-shrink: 0;
+}
+
+.text-divider:hover {
+  background-color: rgba(96, 165, 250, 0.4);
+}
+
+.text-display {
+  background-color: rgba(30, 41, 59, 0.6);
+  border: none;
+  border-radius: 0;
+  padding: 1.5rem;
+  color: #d1d5db;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.text-label {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: #e5e7eb;
+  margin-bottom: 1rem;
+  padding: 0.25rem 1.5rem 0.75rem 1.5rem;
+  border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.text-label:hover {
+  color: #93c5fd;
+  border-bottom-color: rgba(96, 165, 250, 0.5);
+}
+
+.text-label.disabled {
+  cursor: default;
+}
+
+.text-label.disabled:hover {
+  color: #e5e7eb;
+  border-bottom-color: rgba(71, 85, 105, 0.5);
+}
+
+.text-label.disabled:hover .toggle-arrow {
+  color: #94a3b8;
+}
+
+.text-label-collapsed {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: #e5e7eb;
+  padding: 1rem 1.5rem;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: rgba(30, 41, 59, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.text-label-collapsed:hover {
+  background-color: rgba(30, 41, 59, 0.8);
+  color: #93c5fd;
+}
+
+.toggle-arrow {
+  font-size: 0.875rem;
+  color: #cbd5e1;
+  transition: color 0.2s;
+}
+
+.text-label:hover .toggle-arrow,
+.text-label-collapsed:hover .toggle-arrow {
+  color: #60a5fa;
+}
+
+.edit-indicator {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background-color: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  border-radius: 0.5rem;
+  color: #4ade80;
+  font-size: 0.875rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Highlighted Segments in Transformed Text */
+.highlighted-segment {
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.highlighted-segment:hover {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+
+/* Unreviewed segment - Yellow */
+.unreviewed-segment {
+  background-color: rgba(251, 191, 36, 0.5);
+  border-bottom: 2px solid rgba(251, 191, 36, 0.8);
+  color: #fef3c7;
+}
+
+/* Current segment being reviewed - Blue */
+.current-segment {
+  background: linear-gradient(to right, rgba(96, 165, 250, 0.3), rgba(59, 130, 246, 0.3));
+  border-bottom: 2px solid #60a5fa;
+  color: #93c5fd;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.4);
+}
+
+/* Reviewed segment - Green */
+.reviewed-segment {
+  background: linear-gradient(to right, rgba(74, 222, 128, 0.5), rgba(52, 211, 153, 0.5));
+  border-bottom: 2px solid #4ade80;
+  color: #d1d5db;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.3);
+}

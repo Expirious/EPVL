@@ -1,0 +1,862 @@
+/* ============================================ */
+/* LIGHT THEME OVERRIDES */
+/* ============================================ */
+
+/* Base Overlay */
+.validation-panel-overlay.light {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Base Container */
+.light .validation-panel-container {
+  background: linear-gradient(to bottom right, #f8fafc, #e2e8f0, #f8fafc);
+}
+
+/* Header - Split Sections */
+.light .validation-panel-header-container {
+  background-color: rgba(248, 250, 252, 0.8);
+  border-bottom: 1px solid rgba(203, 213, 225, 0.8);
+}
+
+.light .validation-panel-header-left h2 {
+  background: linear-gradient(to right, #3b82f6, #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Text Comparison Panel */
+.light .text-comparison-panel,
+.light .validation-results-panel {
+  border-left: 1px solid rgba(203, 213, 225, 0.8);
+}
+
+.light .text-section h3 {
+  color: #1e293b;
+}
+
+.light .text-display {
+  background-color: rgba(248, 250, 252, 0.8);
+  border-color: rgba(203, 213, 225, 0.8);
+  color: #1e293b;
+}
+
+/* Text Divider */
+.light .text-divider {
+  background-color: rgba(203, 213, 225, 0.5);
+}
+
+.light .text-divider:hover {
+  background-color: rgba(59, 130, 246, 0.4);
+}
+
+/* Text Labels */
+.light .text-label {
+  color: #1e293b;
+  border-bottom-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .text-label:hover {
+  color: #2563eb;
+  border-bottom-color: rgba(59, 130, 246, 0.5);
+}
+
+.light .text-label.disabled:hover {
+  color: #1e293b;
+  border-bottom-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .text-label.disabled:hover .toggle-arrow {
+  color: #64748b;
+}
+
+.light .text-label-collapsed {
+  color: #1e293b;
+  background-color: rgba(241, 245, 249, 0.8);
+}
+
+.light .text-label-collapsed:hover {
+  background-color: rgba(226, 232, 240, 1);
+  color: #2563eb;
+}
+
+.light .toggle-arrow {
+  color: #64748b;
+}
+
+.light .text-label:hover .toggle-arrow,
+.light .text-label-collapsed:hover .toggle-arrow {
+  color: #3b82f6;
+}
+
+.light .char-counter,
+.light .edit-indicator {
+  background-color: rgba(248, 250, 252, 0.9);
+  color: #64748b;
+}
+
+.light .edit-indicator {
+  background-color: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.3);
+  color: #16a34a;
+}
+
+/* Highlighted Segments */
+.light .unreviewed-segment {
+  background-color: rgba(251, 191, 36, 0.45);
+  border-bottom: 2px solid rgba(251, 191, 36, 0.8);
+  color: #92400e;
+}
+
+.light .current-segment {
+  background: linear-gradient(to right, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2));
+  border-bottom: 2px solid #3b82f6;
+  color: #1e40af;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+}
+
+.light .reviewed-segment {
+  background: linear-gradient(to right, rgba(34, 197, 94, 0.45), rgba(22, 163, 74, 0.45));
+  border-bottom: 2px solid #22c55e;
+  color: #1e293b;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.25);
+}
+
+/* No Segments */
+.light .no-segments {
+  color: #64748b;
+}
+
+.light .no-segments .hint {
+  color: #16a34a;
+}
+
+/* View Mode Selection - Now in Header */
+.light .validation-results-content .view-mode-selection {
+  border-bottom-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .view-mode-button {
+  background-color: rgba(241, 245, 249, 0.8);
+  border-color: rgba(203, 213, 225, 0.6);
+  color: #475569;
+}
+
+.light .view-mode-button:hover {
+  background-color: rgba(226, 232, 240, 1);
+  border-color: rgba(148, 163, 184, 0.8);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.light .view-mode-button.active {
+  background: linear-gradient(to right, #3b82f6, #8b5cf6);
+  border-color: rgba(59, 130, 246, 0.6);
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+}
+
+/* Dimension Selection - Fixed to Header */
+.light .dimension-selection-fixed {
+  background-color: transparent;
+}
+
+.light .dimension-button {
+  background-color: rgba(248, 250, 252, 0.8);
+  border-color: rgba(203, 213, 225, 0.6);
+  color: #475569;
+}
+
+.light .dimension-button:hover {
+  background-color: rgba(241, 245, 249, 0.9);
+  border-color: rgba(148, 163, 184, 0.8);
+}
+
+.light .dimension-button.active {
+  background: linear-gradient(to right, #3b82f6, #8b5cf6);
+  border-color: #3b82f6;
+}
+
+/* Navigation Buttons (now in footer) */
+.light .nav-button {
+  background-color: rgba(59, 130, 246, 0.15);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #3b82f6;
+}
+
+.light .nav-button:hover:not(:disabled) {
+  background-color: rgba(59, 130, 246, 0.25);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* Complete Button - Light Theme */
+.light .complete-button {
+  background: linear-gradient(to right, #22c55e, #16a34a);
+  border-color: rgba(34, 197, 94, 0.6);
+}
+
+.light .complete-button:hover {
+  background: linear-gradient(to right, #16a34a, #15803d);
+  border-color: rgba(34, 197, 94, 0.8);
+  box-shadow: 0 4px 8px rgba(34, 197, 94, 0.25);
+}
+
+/* Undo Segment Edits Button - Light Theme */
+.light .undo-segment-button-inline {
+  background: linear-gradient(to right, #f59e0b, #d97706);
+  border-color: rgba(245, 158, 11, 0.6);
+}
+
+.light .undo-segment-button-inline:hover {
+  background: linear-gradient(to right, #d97706, #b45309);
+  border-color: rgba(245, 158, 11, 0.8);
+  box-shadow: 0 4px 8px rgba(245, 158, 11, 0.25);
+}
+
+/* Undo Button - Light Theme */
+.light .undo-button {
+  background-color: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.3);
+  color: #7c3aed;
+}
+
+.light .undo-button:hover:not(:disabled) {
+  background-color: rgba(139, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 4px 8px rgba(139, 92, 246, 0.15);
+}
+
+.light .undo-button:disabled {
+  opacity: 0.4;
+}
+
+/* Redo Button - Light Theme */
+.light .redo-button {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #3b82f6;
+}
+
+.light .redo-button:hover:not(:disabled) {
+  background-color: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.15);
+}
+
+.light .redo-button:disabled {
+  opacity: 0.4;
+}
+
+/* Revert Changes Button - Light Theme */
+.light .revert-segment-button {
+  background: linear-gradient(to right, #ef4444, #dc2626);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.light .revert-segment-button:hover {
+  background: linear-gradient(to right, #dc2626, #b91c1c);
+  border-color: rgba(239, 68, 68, 0.8);
+  box-shadow: 0 4px 8px rgba(239, 68, 68, 0.25);
+}
+
+/* Segment-Wide Custom Version - Light Theme */
+.light .segment-wide-custom-edit-section {
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(59, 130, 246, 0.1));
+  border-color: rgba(147, 51, 234, 0.3);
+}
+
+.light .segment-wide-custom-edit-section h3 {
+  background: linear-gradient(to right, #7c3aed, #3b82f6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.light .segment-wide-custom-edit-input {
+  background-color: rgba(255, 255, 255, 0.8);
+  border-color: rgba(147, 51, 234, 0.3);
+  color: #1e293b;
+}
+
+.light .segment-wide-custom-edit-input:focus {
+  border-color: rgba(147, 51, 234, 0.5);
+}
+
+/* Per-Flag Custom Version - Light Theme */
+.light .flag-custom-edit-section {
+  background-color: rgba(251, 146, 60, 0.06);
+  border-color: rgba(251, 146, 60, 0.3);
+}
+
+.light .flag-custom-edit-section h5 {
+  color: #ea580c;
+}
+
+.light .flag-custom-edit-input {
+  background-color: rgba(255, 255, 255, 0.8);
+  border-color: rgba(251, 146, 60, 0.3);
+  color: #1e293b;
+}
+
+.light .flag-custom-edit-input:focus {
+  border-color: rgba(251, 146, 60, 0.5);
+}
+
+/* Segment Status Bar */
+.light .segment-indicator:not(.current):not(.reviewed) {
+  background-color: rgba(226, 232, 240, 0.8);
+  border-color: rgba(203, 213, 225, 0.8);
+  color: #64748b;
+}
+
+.light .segment-indicator:not(.current):not(.reviewed):hover {
+  background-color: rgba(203, 213, 225, 0.9);
+  border-color: rgba(148, 163, 184, 0.9);
+}
+
+/* Segment Details */
+.light .segment-text-section h4,
+.light .issues-section h4,
+.light .suggestions-section h4,
+.light .custom-edit-section h4,
+.light .flag-labels-section h4,
+.light .origin-section h4,
+.light .description-section h4,
+.light .suggested-revision-section h4 {
+  color: #1e293b;
+}
+
+.light .severity-container {
+  background-color: rgba(251, 146, 60, 0.08);
+  border-color: rgba(251, 146, 60, 0.25);
+}
+
+/* Severity-specific badge colors - Light Theme */
+.light .severity-badge.critical {
+  background: linear-gradient(to right, #dc2626, #991b1b);
+}
+
+.light .severity-badge.major {
+  background: linear-gradient(to right, #ea580c, #9a3412);
+}
+
+.light .severity-badge.moderate {
+  background: linear-gradient(to right, #f59e0b, #b45309);
+}
+
+.light .severity-badge.minor {
+  background: linear-gradient(to right, #eab308, #a16207);
+}
+
+.light .severity-badge.none {
+  background: linear-gradient(to right, #6b7280, #374151);
+}
+
+/* Category Badge Styles - Light Theme */
+.light .category-badge.category-appropriate {
+  background: linear-gradient(to right, #059669, #047857);
+  border: 1px solid rgba(5, 150, 105, 0.4);
+}
+
+.light .category-badge.category-mismatched {
+  background: linear-gradient(to right, #f59e0b, #b45309);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.light .category-badge.category-subtle_mismatch {
+  background: linear-gradient(to right, #dc2626, #991b1b);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+}
+
+.light .category-badge.category-unknown {
+  background: linear-gradient(to right, #6b7280, #374151);
+  border: 1px solid rgba(107, 114, 128, 0.4);
+}
+
+/* Severity Container Colors - Light Theme */
+.light .severity-container.critical {
+  background-color: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+.light .severity-container.major {
+  background-color: rgba(234, 88, 12, 0.1);
+  border-color: rgba(234, 88, 12, 0.35);
+}
+
+.light .severity-container.moderate {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.light .severity-container.minor {
+  background-color: rgba(234, 179, 8, 0.1);
+  border-color: rgba(234, 179, 8, 0.35);
+}
+
+.light .severity-container.none {
+  background-color: rgba(107, 114, 128, 0.08);
+  border-color: rgba(107, 114, 128, 0.25);
+}
+
+.light .severity-label {
+  color: #1e293b;
+}
+
+.light .segment-text {
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: rgba(203, 213, 225, 0.8);
+  color: #1e293b;
+}
+
+/* Flag Labels */
+.light .flag-labels-section {
+  background-color: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.light .flag-label {
+  background-color: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #2563eb;
+}
+
+/* Origin */
+.light .origin-section {
+  background-color: rgba(139, 92, 246, 0.08);
+  border-color: rgba(139, 92, 246, 0.25);
+}
+
+.light .origin-text {
+  color: #6b21a8;
+}
+
+/* Description */
+.light .description-section {
+  background-color: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.light .description-text {
+  color: #1e40af;
+}
+
+/* Suggested Revision */
+.light .suggested-revision-section {
+  background-color: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.light .suggested-revision-text {
+  color: #1e293b;
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: rgba(203, 213, 225, 0.8);
+}
+
+/* Issues */
+.light .issues-section {
+  background-color: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.light .issue-description {
+  color: #dc2626;
+}
+
+/* Suggestions */
+.light .suggestions-section {
+  background-color: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.light .suggestion-item {
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.light .suggestion-item:hover {
+  background-color: rgba(34, 197, 94, 0.2);
+  border-color: rgba(34, 197, 94, 0.5);
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.15);
+}
+
+.light .suggestion-item:active {
+  background-color: rgba(34, 197, 94, 0.25);
+}
+
+.light .suggestion-number {
+  color: #16a34a;
+}
+
+.light .suggestion-text {
+  color: #1e293b;
+}
+
+/* Custom Edit */
+.light .custom-edit-section {
+  background-color: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.light .custom-edit-input {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(203, 213, 225, 0.8);
+  color: #1e293b;
+}
+
+.light .custom-edit-input:focus {
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.light .edit-status {
+  background-color: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.3);
+  color: #16a34a;
+}
+
+/* Trade-off Report */
+.light .tradeoff-header {
+  border-bottom-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .tradeoff-title {
+  color: #1e293b;
+}
+
+.light .tradeoff-description {
+  color: #64748b;
+}
+
+.light .no-conflicts-description {
+  color: #64748b;
+}
+
+.light .conflicts-summary {
+  background-color: rgba(241, 245, 249, 0.8);
+  border-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .summary-label {
+  color: #64748b;
+}
+
+.light .summary-value {
+  color: #1e293b;
+}
+
+.light .conflict-item {
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .conflict-header:hover {
+  background-color: rgba(241, 245, 249, 0.8);
+}
+
+.light .conflict-type-badge {
+  background-color: rgba(59, 130, 246, 0.15);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #3b82f6;
+}
+
+.light .expand-icon {
+  color: #64748b;
+}
+
+.light .detail-section-title {
+  color: #64748b;
+}
+
+.light .conflict-segment-text {
+  background-color: rgba(241, 245, 249, 0.8);
+  border-color: rgba(203, 213, 225, 0.6);
+  color: #1e293b;
+}
+
+.light .conflict-flagged-text {
+  color: #d97706;
+  background-color: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+/* Light theme for Dimensions Involved Box */
+.light .dimensions-involved-box {
+  background-color: rgba(139, 92, 246, 0.08);
+  border-color: rgba(139, 92, 246, 0.25);
+}
+
+.light .dimensions-involved-box .detail-section-title {
+  color: #1e293b;
+}
+
+.light .dimension-involved-badge {
+  background-color: rgba(139, 92, 246, 0.15);
+  border-color: rgba(139, 92, 246, 0.3);
+  color: #8b5cf6;
+}
+
+/* Light theme for Recommended Priority Box */
+.light .recommended-priority-box {
+  background-color: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.light .recommended-priority-box .detail-section-title {
+  color: #1e293b;
+}
+
+.light .conflict-description-text {
+  color: #2563eb;
+}
+
+.light .conflict-rationale-text {
+  color: #7c3aed;
+}
+
+.light .conflict-resolution-text {
+  color: #334155;
+}
+
+.light .priority-badge {
+  background: linear-gradient(to right, #22c55e, #16a34a);
+}
+
+.light .suggested-resolution-highlight {
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.light .suggested-resolution-highlight .detail-section-title {
+  color: #16a34a;
+}
+
+.light .detail-section-title.description-title {
+  color: #1e293b;
+}
+
+.light .detail-section-title.rationale-title {
+  color: #1e293b;
+}
+
+/* Light theme for Description section highlight */
+.light .description-section-highlight {
+  background-color: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+/* Light theme for Rationale section highlight */
+.light .rationale-section-highlight {
+  background-color: rgba(124, 58, 237, 0.08);
+  border-color: rgba(124, 58, 237, 0.25);
+}
+
+/* Light theme for clickable resolution text */
+.light .conflict-resolution-clickable {
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.light .conflict-resolution-clickable:hover {
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.5);
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.15);
+}
+
+.light .conflict-resolution-clickable:active {
+  background-color: rgba(34, 197, 94, 0.15);
+}
+
+.light .conflict-resolution-clickable .conflict-resolution-text {
+  color: #1e293b;
+}
+
+.light .resolution-applied-status {
+  background-color: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #16a34a;
+}
+
+/* Conflict Severity Colors - Light Theme */
+.light .conflict-severity.critical {
+  color: #b91c1c;
+}
+
+.light .conflict-severity.major {
+  color: #c2410c;
+}
+
+.light .conflict-severity.moderate {
+  color: #d97706;
+}
+
+.light .conflict-severity.minor {
+  color: #ca8a04;
+}
+
+.light .conflict-severity.none {
+  color: #64748b;
+}
+
+/* Footer - Fixed at Bottom of Right Panel Only */
+.light .validation-panel-footer {
+  background-color: rgba(248, 250, 252, 0.4);
+  border-top: 1px solid rgba(203, 213, 225, 0.4);
+  box-shadow: 0 -2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+.light .segment-counter-footer {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+/* Scrollbar - Light Theme - Applied to all scrollable elements */
+.light .text-comparison-panel::-webkit-scrollbar-track,
+.light .validation-results-panel::-webkit-scrollbar-track,
+.light .text-display::-webkit-scrollbar-track,
+.light .validation-results-content::-webkit-scrollbar-track,
+.light .segment-wide-custom-edit-input::-webkit-scrollbar-track,
+.light .flag-custom-edit-input::-webkit-scrollbar-track {
+  background: rgba(248, 250, 252, 0.6);
+}
+
+.light .text-comparison-panel::-webkit-scrollbar-thumb,
+.light .validation-results-panel::-webkit-scrollbar-thumb,
+.light .text-display::-webkit-scrollbar-thumb,
+.light .validation-results-content::-webkit-scrollbar-thumb,
+.light .segment-wide-custom-edit-input::-webkit-scrollbar-thumb,
+.light .flag-custom-edit-input::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.3);
+}
+
+.light .text-comparison-panel::-webkit-scrollbar-thumb:hover,
+.light .validation-results-panel::-webkit-scrollbar-thumb:hover,
+.light .text-display::-webkit-scrollbar-thumb:hover,
+.light .validation-results-content::-webkit-scrollbar-thumb:hover,
+.light .segment-wide-custom-edit-input::-webkit-scrollbar-thumb:hover,
+.light .flag-custom-edit-input::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.5);
+}
+
+/* ============================================ */
+/* NEW FLAGS DISPLAY - LIGHT THEME */
+/* ============================================ */
+
+.light .flag-item {
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: rgba(203, 213, 225, 0.8);
+}
+
+.light .flag-item:hover {
+  background-color: rgba(241, 245, 249, 1);
+  border-color: rgba(148, 163, 184, 0.9);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+}
+
+.light .flag-header {
+  border-bottom-color: rgba(203, 213, 225, 0.5);
+}
+
+/* .light .flag-labels-container inherits flex layout from dark theme */
+
+.light .flag-label-text {
+  background: linear-gradient(to right, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #1e40af;
+}
+
+.light .flagged-text {
+  background-color: rgba(239, 68, 68, 0.08);
+  border-left-color: #dc2626;
+}
+
+.light .flagged-text h4 {
+  color: #1e293b;
+}
+
+.light .flagged-text-content {
+  color: #dc2626;
+}
+
+.light .policy-text {
+  background-color: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.light .policy-text h4 {
+  color: #1e293b;
+}
+
+.light .policy-content {
+  color: #2563eb;
+}
+
+.light .confidence-box {
+  background-color: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.light .confidence-box h4 {
+  color: #1e293b;
+}
+
+.light .confidence-value {
+  color: #16a34a;
+}
+
+/* ============================================ */
+/* MODULE 2 DETAILS TAB - LIGHT THEME */
+/* ============================================ */
+
+.light .details-header {
+  color: #1e293b;
+}
+
+.light .word-details-container {
+  background-color: rgba(241, 245, 249, 0.8);
+  border-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .word-details-title {
+  color: #3b82f6;
+}
+
+.light .dimension-result-item {
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: rgba(203, 213, 225, 0.6);
+}
+
+.light .dimension-result-item.passing {
+  background-color: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.light .dimension-result-item.failing {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.light .dimension-result-header {
+  color: #1e293b;
+}
+
+.light .dimension-result-detail {
+  color: #334155;
+}
+
+.light .dimension-flag-text {
+  color: #dc2626;
+}
+
+.light .dimension-suggestion-text {
+  color: #16a34a;
+}
+
+.light .dimension-passing-text {
+  color: #16a34a;
+}
+
+.light .dimension-name {
+  color: #1e293b;
+}
+
+.light .validation-label {
+  color: #475569;
+}

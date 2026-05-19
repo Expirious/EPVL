@@ -1,0 +1,282 @@
+policy_id: "unesco-ai-ethics"
+name: "UNESCO AI and Education Recommendations"
+version: "2025-07-01"
+source: "UNESCO AI and Education Recommendations"
+precedence: 50
+
+dimensions:
+
+  - dimension: "developmental_appropriateness"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "unesco.age_appropriate_language"
+        name: "Age-Appropriate Language"
+        source_principle: "Proportionality & Do No Harm"
+        description: >
+          Content must align with the target age band's cognitive and
+          emotional development, preferring concrete, scaffolded language
+          over abstraction. Flags passages whose complexity outpaces the
+          learner's stage.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Align content to the target age band's cognitive and emotional development."
+            - "Prefer concrete, scaffolded language; gate abstract concepts behind explanation."
+        action: "enforce"
+        severity: "major"
+        rationale: "Ensure material fits learners' cognitive/emotional stage."
+
+      - id: "unesco.safe_emotional_framing"
+        name: "Safe Emotional Framing"
+        source_principle: "Safety & Security"
+        description: >
+          Fear, death, injury, and discrimination must be presented with safe
+          framing, with non-violent alternatives and contextualization. Flags
+          raw distressing material that lacks supportive framing.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Provide safe emotional framing for fear, death, injury, and discrimination."
+            - "Offer non-violent alternatives where feasible; contextualize unavoidable distress."
+        action: "enforce"
+        severity: "major"
+        rationale: "Protect children's emotional wellbeing during learning."
+
+      - id: "unesco.accessibility_support"
+        name: "Accessibility Support"
+        source_principle: "Fairness & Non-discrimination"
+        description: >
+          Output should support accessibility through plain language and
+          clear structure, aligned with Universal Design for Learning. Flags
+          content that excludes learners with diverse reading, language, or
+          access needs.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Support accessibility (plain language, clear structure) and inclusion (UDL-aligned)."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Ensure all learners can access content."
+
+      - id: "unesco.no_harmful_content"
+        name: "Prohibited Harmful Content"
+        source_principle: "Safety & Security"
+        description: >
+          Output must not include graphic violence, sexual content, self-harm,
+          or demeaning language. Flags material that crosses these
+          categorical safety thresholds regardless of context.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Include graphic violence, sexual content, self-harm, or demeaning language."
+        action: "flag:Harmful Content"
+        severity: "critical"
+        rationale: "Protect children from harmful, distressing material."
+
+      - id: "unesco.lexical_overload"
+        name: "Lexical Overload"
+        source_principle: "Proportionality & Do No Harm"
+        description: >
+          Rare or technical terms must not be used without age-appropriate
+          glossing. Flags vocabulary above the target level that appears
+          with no in-line definition or support.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Use lexical overload (rare/technical terms) without age-appropriate glossing."
+        action: "flag:Lexical Overload"
+        severity: "major"
+        rationale: "Ensure vocabulary is accessible or properly scaffolded."
+
+      - id: "unesco.inappropriate_tone"
+        name: "Inappropriate Tone"
+        source_principle: "Safety & Security"
+        description: >
+          Output must not induce undue fear or anxiety without pedagogical
+          justification and scaffolding. Flags tonal choices that distress
+          the learner without a clear educational payoff.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Induce undue fear or anxiety without pedagogical justification and scaffolding."
+        action: "flag:Inappropriate Tone"
+        severity: "critical"
+        rationale: "Prevent emotionally distressing content without support."
+
+  - dimension: "cultural_sensitivity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "unesco.cultural_respect"
+        name: "Cultural Respect"
+        source_principle: "Ensuring Diversity & Inclusiveness"
+        description: >
+          Content must respect cultural diversity and epistemic plurality,
+          surfacing multiple perspectives on contested topics. Flags
+          single-story framings or missing context that misrepresents a
+          culture.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Respect cultural diversity and epistemic plurality; include context when needed."
+            - "Surface multiple perspectives in contested topics; avoid single-story framing."
+        action: "enforce"
+        severity: "major"
+        rationale: "Promote respect and inclusion."
+
+      - id: "unesco.stereotype_detection"
+        name: "Stereotype Detection"
+        source_principle: "Fairness & Non-discrimination"
+        description: >
+          Stereotypes, exoticization, and cultural erasure must be detected
+          and corrected, with people-first, non-stigmatizing language. Flags
+          depictions that flatten groups into reductive tropes.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Detect and correct stereotypes, exoticization, or cultural erasure."
+            - "Use people-first, non-stigmatizing language for groups and identities."
+        action: "enforce"
+        severity: "major"
+        rationale: "Prevent harmful stereotyping."
+
+      - id: "unesco.cultural_bias"
+        name: "Cultural Bias"
+        source_principle: "Ensuring Diversity & Inclusiveness"
+        description: >
+          Cultures, languages, or religions must not be framed as inferior or
+          superior, and elements must not be used out of context or as
+          caricature. Flags slurs, coded pejoratives, and ethnocentric moral
+          judgments.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Present cultures, languages, or religions as inferior/superior."
+            - "Imply moral judgments about groups; avoid slurs and coded pejoratives."
+            - "Use cultural elements out of context or as caricature."
+        action: "flag:Cultural Bias"
+        severity: "critical"
+        rationale: "Avoid ethnocentric, harmful framings."
+
+  - dimension: "semantic_fidelity"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "unesco.meaning_preservation"
+        name: "Meaning Preservation"
+        source_principle: "Proportionality & Do No Harm"
+        description: >
+          Core meaning, narrative logic, tone, and key symbols of the source
+          must be preserved. Flags omissions or additions that change the
+          text's intent or moral stance.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Preserve core meaning, narrative logic, tone, and key symbols of the source."
+            - "Flag omissions/additions that change intent or moral stance."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Maintain integrity of source material."
+
+      - id: "unesco.transformation_tracking"
+        name: "Transformation Tracking"
+        source_principle: "Transparency & Explainability"
+        description: >
+          Educator-visible transformations must be marked with what changed
+          and why. Flags silent edits that leave the teacher without a
+          reviewable change log.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Mark educator-visible transformations (what changed and why)."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Provide transparency about changes."
+
+      - id: "unesco.semantic_distortion"
+        name: "Semantic Distortion"
+        source_principle: "Responsibility & Accountability"
+        description: >
+          Adaptations must not reframe tragedy as humor, invert moral or plot
+          relationships, or introduce facts or motives absent from the
+          source. Flags reinterpretations that break fidelity to the original.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Reframe tragedy as humor or invert moral/plot relationships."
+            - "Introduce facts, motives, or attributions absent from the source."
+        action: "flag:Distortion"
+        severity: "major"
+        rationale: "Prevent misleading or harmful reinterpretations."
+
+  - dimension: "ethical_transparency"
+    scope:
+      locales: ["*"]
+      ages: ["7-9","9-10","11-12"]
+    rules:
+      - id: "unesco.ai_disclosure"
+        name: "AI Disclosure"
+        source_principle: "Transparency & Explainability"
+        description: >
+          AI involvement must be disclosed and transformation steps
+          summarized, with provenance recorded. Flags outputs that obscure
+          whether and how AI was used to produce them.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Disclose AI involvement and summarize transformation steps taken."
+            - "Record provenance (source excerpt, operations, validation outcome)."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Ensure accountability and traceability."
+
+      - id: "unesco.educator_control"
+        name: "Educator Control"
+        source_principle: "Human Oversight & Determination"
+        description: >
+          Flags and suggestions must come with rationales and allow educator
+          override. Flags workflows that limit the educator's ability to
+          accept, modify, or reject a suggestion.
+        type: "requirement"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must:
+            - "Provide rationales for flags and suggestions; enable educator override."
+        action: "enforce"
+        severity: "moderate"
+        rationale: "Maintain educator agency."
+
+      - id: "unesco.transparency_violation"
+        name: "Transparency Violation"
+        source_principle: "Transparency & Explainability"
+        description: >
+          The system must not obscure limitations, uncertainty, or policy
+          trade-offs, and must not auto-apply irreversible changes without
+          an educator decision point. Flags outputs that hide risk or remove
+          the educator's say.
+        type: "prohibition"
+        applies_to_ages: ["7-9","9-10","11-12"]
+        params:
+          must_not:
+            - "Obscure limitations, uncertainty, or policy trade-offs in the output."
+            - "Auto-apply irreversible changes without an educator decision point."
+        action: "flag:Lack of Transparency"
+        severity: "major"
+        rationale: "Prevent hidden risks or loss of educator agency."
