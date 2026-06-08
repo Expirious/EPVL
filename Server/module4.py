@@ -95,10 +95,10 @@ class VisualRenarrator:
         Create the system prompt for text-to-visual-prompt conversion.
         This is the critical "Stage 1: Text-to-Prompt Conversion" from the paper.
 
-        Note: This always generates 2 visual scenes from the source text.
+        Note: This always generates 1 visual scene from the source text.
         """
 
-        scene_count = 2  # Fixed: always generate 2 scenes
+        scene_count = 1  # Fixed: always generate 1 scene
         guidelines = self._get_visual_interpretation_guidelines(age)
 
         system_prompt = f"""
@@ -174,15 +174,13 @@ DALL-E image generation. These images will be used pedagogically with children a
 
 ---
 
-## NARRATIVE SEGMENTATION STRATEGY
-
-For multi-scene conversion:
+## NARRATIVE SELECTION STRATEGY
 
 **Scene Selection Criteria**:
-1. Identify 2-3 pivotal narrative moments
-2. Choose moments with rich sensory/emotional content
-3. Ensure scenes support sequential understanding
-4. Select moments that benefit from visual amplification
+1. Identify the single most pivotal narrative moment in the text
+2. Choose a moment with rich sensory/emotional content
+3. Pick a moment that benefits from visual amplification
+4. Prefer moments that anchor the source text's central theme
 
 **Scene Structure** (per scene):
 - **Setting**: Physical environment with atmospheric details
@@ -313,10 +311,10 @@ If any answer raises concern, revise the visual prompt.
         Converts literary text into structured visual prompts encoding affective tone,
         metaphorical density, and symbolic markers.
 
-        Note: This always generates 2 visual scenes from the source text.
+        Note: This always generates 1 visual scene from the source text.
         """
 
-        scene_count = 2  # Fixed: always generate 2 scenes
+        scene_count = 1  # Fixed: always generate 1 scene
         system_prompt = self._create_visual_prompt_conversion_system(
             age=age,
             style=style
@@ -551,10 +549,10 @@ Apply your validation criteria to what children will VISUALLY EXPERIENCE when vi
         Returns:
             Dict containing scenes with prompts, validation results, and image URLs
 
-        Note: This always generates 2 visual scenes from the source text.
+        Note: This always generates 1 visual scene from the source text.
         """
 
-        scene_count = 2  # Fixed: always generate 2 scenes
+        scene_count = 1  # Fixed: always generate 1 scene
 
         print(f"\n{'='*70}")
         print(f"MODULE 4: VISUAL RE-NARRATION PIPELINE")

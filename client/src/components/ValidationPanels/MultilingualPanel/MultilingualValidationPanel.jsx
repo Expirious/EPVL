@@ -47,6 +47,10 @@ export default function MultilingualValidationPanel({
   const [redoStack, setRedoStack] = usePersistedState(K('redoStack'), []);
   const [hasReachedLastFlag, setHasReachedLastFlag] = useState(false);
   const [renderKey, setRenderKey] = useState(0);
+  // Persisted set of flag IDs the educator has navigated to; visited dots
+  // retain the ring + half-fill so the strip records "where I've been".
+  const [visitedFlagIdsArr, setVisitedFlagIdsArr] = usePersistedState(K('visitedFlagIds'), []);
+  const visitedFlagIdSet = React.useMemo(() => new Set(visitedFlagIdsArr || []), [visitedFlagIdsArr]);
 
   // Per-stage cached flag states (M3-specific)
   const [stageFlagStates, setStageFlagStates] = useState({});
@@ -284,6 +288,15 @@ export default function MultilingualValidationPanel({
     currentFlagIndexRef.current = currentFlagIndex;
     totalFlagsRef.current = totalFlags;
   }, [currentFlagIndex, totalFlags]);
+
+  // Mark the current flag as visited so its dot retains the ring + half-fill
+  // after the educator navigates away. Stage cache reloads can change the
+  // currentFlag id without going through `navigateToFlag`, so we listen on
+  // the id directly rather than hooking into the navigation handler.
+  useEffect(() => {
+    if (!currentFlag) return;
+    setVisitedFlagIdsArr(prev => prev.includes(currentFlag.id) ? prev : [...prev, currentFlag.id]);
+  }, [currentFlag?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ===== KEYBOARD SHORTCUTS =====
   useEffect(() => {
@@ -676,6 +689,18 @@ export default function MultilingualValidationPanel({
     return map[dimensionName] || '#6b7280';
   };
 
+  // Short slug for `.panel-flag-dot.dim-<slug>` — same palette as the
+  // text-highlight `getDimensionColor` above.
+  const dimensionSlug = (flag) => {
+    if (flag?.isConflict || (flag?.dimensions?.length || 0) > 1) return 'conflict';
+    const name = flag?.dimensions?.[0]?.name;
+    if (name === 'semantic_fidelity') return 'semantic';
+    if (name === 'developmental_appropriateness') return 'developmental';
+    if (name === 'cultural_sensitivity') return 'cultural';
+    if (name === 'ethical_transparency') return 'ethical';
+    return 'semantic';
+  };
+
   const getCategoryDisplay = (category) => {
     const map = {
       'balancing_fidelity_and_accessibility': 'Meaning vs. Accessibility',
@@ -917,33 +942,42 @@ export default function MultilingualValidationPanel({
               )}
             </div>
 
-            {/* Flag progress strip — one clickable dot per flag. Current
-                flag is ringed, reviewed flags are filled, unreviewed flags
-                are hollow. Avoids any "X of Y" denominator since one
-                educator action can resolve a multi-dim conflict that spans
-                several flags; the dots show position without implying a
-                target action count. */}
+            {/* Flag progress strip — shared `.panel-flag-progress` so every
+                module panel renders the same affordance. Each dot is tinted
+                by its DIMENSION (blue=semantic, purple=developmental,
+                teal=cultural, orange=ethical, pink-dashed=conflict) so the
+                color matches the in-text highlight. Hollow → filled is the
+                "reviewed" signal; ring + scale is "current". */}
             {viewMode === 'validation' && totalFlags > 0 && (
-              <div className={`multilingual-flag-progress ${theme}`}>
-                <span className="multilingual-flag-progress-label">Flags</span>
-                <div className="multilingual-flag-progress-dots" role="tablist" aria-label="Flag navigation">
+              <div className={`panel-flag-progress ${theme}`}>
+                <span className="panel-flag-progress-label">Flags</span>
+                <div className="panel-flag-progress-dots" role="tablist" aria-label="Flag navigation">
                   {allFlags.map((flag, i) => {
                     const status = flagReviewStatus[flag.id]?.status || 'unreviewed';
                     const isReviewed = status !== 'unreviewed';
                     const isCurrent = i === currentFlagIndex;
+                    const isVisited = visitedFlagIdSet.has(flag.id);
+                    const dimSlug = dimensionSlug(flag);
+                    const sev = (flag.dimensions[0]?.severity || '').toLowerCase();
                     return (
                       <button
                         key={flag.id}
                         type="button"
                         role="tab"
                         aria-selected={isCurrent}
-                        className={`multilingual-flag-dot ${isCurrent ? 'current' : ''} ${isReviewed ? 'reviewed' : ''}`}
+                        className={`panel-flag-dot dim-${dimSlug} ${isCurrent ? 'current' : ''} ${isReviewed ? 'reviewed' : ''} ${isVisited ? 'visited' : ''}`}
                         onClick={() => navigateToFlag(i)}
-                        title={`Flag ${i + 1}${isReviewed ? ` — ${status}` : ''}`}
+                        title={`Flag ${i + 1} of ${totalFlags}${flag.isConflict ? ' — conflict' : ` — ${getDimensionDisplayName(flag.dimensions[0]?.name)}`}${sev ? ` (${sev})` : ''}${isReviewed ? ' ✓' : ''}`}
                       />
                     );
                   })}
                 </div>
+                <span className="panel-flag-progress-counter">
+                  {(() => {
+                    const reviewed = allFlags.filter(f => (flagReviewStatus[f.id]?.status || 'unreviewed') !== 'unreviewed').length;
+                    return `${reviewed} / ${totalFlags} reviewed`;
+                  })()}
+                </span>
               </div>
             )}
 

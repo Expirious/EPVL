@@ -557,83 +557,10 @@
   }
 }
 
-/* ── Flag progress strip ───────────────────────────────────────────────────
-   One clickable dot per flag in the current stage, sitting right under the
-   tab bar. Reviewed flags are filled, the current flag is ringed, unreviewed
-   are hollow. Hover lifts the dot slightly to telegraph that it's clickable. */
-.multilingual-flag-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 1px solid #374151;
-  flex-wrap: wrap;
-}
-.multilingual-flag-progress.light {
-  border-bottom-color: #e5e7eb;
-}
-.multilingual-flag-progress-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  opacity: 0.6;
-}
-.multilingual-flag-progress.light .multilingual-flag-progress-label {
-  color: #475569;
-  opacity: 1;
-}
-.multilingual-flag-progress-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-.multilingual-flag-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(148, 163, 184, 0.55);
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
-}
-.multilingual-flag-dot:hover {
-  transform: scale(1.25);
-  border-color: rgba(96, 165, 250, 0.8);
-}
-.multilingual-flag-dot.reviewed {
-  background: #10b981;
-  border-color: #10b981;
-}
-.multilingual-flag-dot.current {
-  background: #60a5fa;
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22);
-}
-.multilingual-flag-dot.current.reviewed {
-  background: #10b981;
-  border-color: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
-}
-.multilingual-flag-dot:focus-visible {
-  outline: 2px solid rgba(96, 165, 250, 0.7);
-  outline-offset: 2px;
-}
-.multilingual-flag-progress.light .multilingual-flag-dot {
-  border-color: rgba(71, 85, 105, 0.5);
-}
-.multilingual-flag-progress.light .multilingual-flag-dot.reviewed,
-.multilingual-flag-progress.light .multilingual-flag-dot.current.reviewed {
-  background: #059669;
-  border-color: #059669;
-}
-.multilingual-flag-progress.light .multilingual-flag-dot.current {
-  background: #2563eb;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
-}
+/* Flag-progress strip — now provided by the shared `.panel-flag-progress`
+   class in `ValidationPanel.css`. Module 3 used to have its own copy here
+   under `.multilingual-flag-progress`; that was promoted to the shared
+   layer so the four module panels render the same strip the same way. */
 
 /* ── Stage button ready/pending indicators ─────────────────────────────────
    Inserted ✓ / spinner on each stage button so the educator sees which

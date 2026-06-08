@@ -73,6 +73,12 @@ export default function VisualRenarrationValidationPanel({
     });
   }, [setAppliedFlagIdsArr]);
 
+  // Visited flag IDs — same pattern as `appliedFlagIds` above. Visited dots
+  // retain the box-shadow ring + half-fill after the educator navigates
+  // away, so the strip records "where I've been".
+  const [visitedFlagIdsArr, setVisitedFlagIdsArr] = usePersistedState(K('visitedFlagIds'), []);
+  const visitedFlagIdSet = React.useMemo(() => new Set(visitedFlagIdsArr || []), [visitedFlagIdsArr]);
+
   // ===== UNDO / REDO =====
   const [editHistory, setEditHistory] = usePersistedState(K('editHistory'), []);
   const [redoStack, setRedoStack] = usePersistedState(K('redoStack'), []);
@@ -107,6 +113,16 @@ export default function VisualRenarrationValidationPanel({
     editedPrompts[currentSceneIndex] !== currentScene?.visual_prompt;
   const currentFlag = allFlags[currentFlagIndex];
   const totalFlags = allFlags.length;
+
+  // Mark current flag as visited so its dot retains the ring + half-fill
+  // after the educator navigates away. Scene switches reset currentFlagIndex
+  // to 0 (see effect below), so visited state is also implicitly scene-aware
+  // — flags from a different scene aren't in the list, so their stale
+  // entries here are harmless.
+  React.useEffect(() => {
+    if (!currentFlag) return;
+    setVisitedFlagIdsArr(prev => prev.includes(currentFlag.id) ? prev : [...prev, currentFlag.id]);
+  }, [currentFlag?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Working description: inline Apply edits layered on top of the original image_description
   const displayDescription = workingDescriptions[currentSceneIndex] ?? currentScene?.image_description ?? '';
@@ -784,6 +800,45 @@ export default function VisualRenarrationValidationPanel({
     return severityMap[severity?.toLowerCase()] || '#6b7280';
   };
 
+  // Dimension → color map. Mirrors M1's palette so the M4 highlights show
+  // the same dimension cue as the text panels (blue = semantic, etc.).
+  const getDimensionColor = (dimensionName) => {
+    const colorMap = {
+      'semantic_fidelity': '#3b82f6',             // Blue
+      'developmental_appropriateness': '#a855f7', // Purple
+      'cultural_sensitivity': '#14b8a6',          // Teal
+      'ethical_transparency': '#f97316'           // Orange
+    };
+    return colorMap[dimensionName] || '#6b7280';  // Gray fallback
+  };
+
+  // Short slug for `.panel-flag-dot.dim-<slug>` — same palette as
+  // `getDimensionColor` above so the strip dots match the highlights.
+  const dimensionSlug = (flag) => {
+    if (flag?.isConflict || (flag?.dimensions?.length || 0) > 1) return 'conflict';
+    const name = flag?.dimensions?.[0]?.name;
+    if (name === 'semantic_fidelity') return 'semantic';
+    if (name === 'developmental_appropriateness') return 'developmental';
+    if (name === 'cultural_sensitivity') return 'cultural';
+    if (name === 'ethical_transparency') return 'ethical';
+    return 'semantic';
+  };
+
+  // M1-style flag color: dimension color for single-dim flags, pink for
+  // conflicts. Status only really has two values in M4 (unreviewed vs.
+  // current) — applied flags are filtered out of the highlight loop, so
+  // we don't need the full M1 status table.
+  const getFlagColor = (flag, isCurrent) => {
+    const isMulti = flag.dimensions.length > 1;
+    const base = isMulti ? '#ec4899' : getDimensionColor(flag.dimensions[0]?.name);
+    return {
+      base,
+      opacity: isMulti ? (isCurrent ? 0.55 : 0.5) : (isCurrent ? 0.45 : 0.4),
+      isMultiDimensional: isMulti,
+      isConflict: isMulti
+    };
+  };
+
   const cleanText = (text) => {
     if (!text) return text;
     let cleaned = text.replace(/^\n{2,}/, '\n');
@@ -792,7 +847,11 @@ export default function VisualRenarrationValidationPanel({
     return cleaned;
   };
 
-  // ===== RENDER HIGHLIGHTED TEXT (span-based, for image_description) =====
+  // ===== RENDER HIGHLIGHTED TEXT (M1-style: dimension fill + underline) =====
+  // Image-description flags don't nest the way M1's text spans can, so this
+  // is a simpler loop than M1's boundary renderer, but the per-span styling
+  // matches `simplification-flag-highlight` exactly so the visual reads the
+  // same across all four panels.
   const renderHighlightedText = (text) => {
     if (!text) return null;
     if (allFlags.length === 0) {
@@ -817,18 +876,37 @@ export default function VisualRenarrationValidationPanel({
       }
 
       const isCurrent = idx === currentFlagIndex;
-      const isConflict = flag.isConflict;
+      const colorInfo = getFlagColor(flag, isCurrent);
+      const isConflict = colorInfo.isConflict;
+      const borderWidth = isCurrent ? '3px' : '2px';
+      const boxShadow = isCurrent
+        ? `0 0 12px ${colorInfo.base}80`
+        : isConflict ? `0 0 6px ${colorInfo.base}60, inset 0 0 8px ${colorInfo.base}20` : 'none';
       const label = flag.dimensions[0]?.description || flag.flaggedText || '';
+      const alphaHex = Math.round(colorInfo.opacity * 255).toString(16).padStart(2, '0');
 
       parts.push(
-        <mark
+        <span
           key={`f-${idx}`}
-          className={`scene-flag-highlight ${isCurrent ? 'current' : ''} ${isConflict ? 'conflict' : ''} ${theme}`}
+          onClick={(e) => { e.stopPropagation(); e.preventDefault(); navigateToFlag(idx); }}
+          className={`simplification-flag-highlight ${isConflict ? 'conflict-flag' : ''}`}
+          data-multi-dimensional={colorInfo.isMultiDimensional}
+          data-conflict={isConflict}
+          style={{
+            position: 'relative',
+            backgroundColor: `${colorInfo.base}${alphaHex}`,
+            borderBottom: `${borderWidth} solid ${colorInfo.base}`,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            boxShadow,
+            fontWeight: isCurrent ? '600' : (isConflict ? '500' : 'normal'),
+            textDecoration: 'none',
+            pointerEvents: 'auto'
+          }}
           title={label}
-          onClick={() => navigateToFlag(idx)}
         >
           {text.slice(start, end)}
-        </mark>
+        </span>
       );
 
       pos = end;
@@ -1029,6 +1107,44 @@ export default function VisualRenarrationValidationPanel({
                 Scene Details
               </button>
             </div>
+
+            {/* Flag progress strip — shared `.panel-flag-progress`. Shows
+                the flags inside the current scene so M4 has the same
+                "where am I" affordance as the text-based panels. Each dot
+                is tinted by DIMENSION so it matches the highlight color;
+                hollow → filled marks an applied flag. M4 doesn't use
+                flagReviewStatus the way M1/M3 do — `appliedFlagIds`
+                tracks which flags have been patched into the working
+                description, so we use that as the "reviewed" signal. */}
+            {viewMode === 'validation' && totalFlags > 0 && (
+              <div className={`panel-flag-progress ${theme}`}>
+                <span className="panel-flag-progress-label">Flags</span>
+                <div className="panel-flag-progress-dots" role="tablist" aria-label="Flag navigation">
+                  {allFlags.map((flag, i) => {
+                    const isReviewed = appliedFlagIds.has(flag.id);
+                    const isCurrent = i === currentFlagIndex;
+                    const isVisited = visitedFlagIdSet.has(flag.id);
+                    const dimSlug = dimensionSlug(flag);
+                    const sev = (flag.dimensions[0]?.severity || '').toLowerCase();
+                    const dimName = flag.dimensions[0]?.name?.replace(/_/g, ' ') || '';
+                    return (
+                      <button
+                        key={flag.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isCurrent}
+                        className={`panel-flag-dot dim-${dimSlug} ${isCurrent ? 'current' : ''} ${isReviewed ? 'reviewed' : ''} ${isVisited ? 'visited' : ''}`}
+                        onClick={() => navigateToFlag(i)}
+                        title={`Flag ${i + 1} of ${totalFlags}${flag.isConflict ? ' — conflict' : ` — ${dimName}`}${sev ? ` (${sev})` : ''}${isReviewed ? ' ✓ applied' : ''}`}
+                      />
+                    );
+                  })}
+                </div>
+                <span className="panel-flag-progress-counter">
+                  {`${allFlags.filter(f => appliedFlagIds.has(f.id)).length} / ${totalFlags} applied`}
+                </span>
+              </div>
+            )}
 
             {/* Unified Validation View */}
             {viewMode === 'validation' && (

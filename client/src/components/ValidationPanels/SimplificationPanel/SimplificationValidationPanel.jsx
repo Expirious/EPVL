@@ -67,6 +67,13 @@ export default function SimplificationValidationPanel({
   // Track if user has reached the last flag
   const [hasReachedLastFlag, setHasReachedLastFlag] = useState(false);
 
+  // Track which flag dots the educator has navigated to. Persisted so the
+  // wrap-around ring (visual record of "I've been here") survives a
+  // refresh. Stored as an array because `usePersistedState` is JSON-only;
+  // converted to a Set at the call site for O(1) lookup in the render loop.
+  const [visitedFlagIdsArr, setVisitedFlagIdsArr] = usePersistedState(K('visitedFlagIds'), []);
+  const visitedFlagIdSet = React.useMemo(() => new Set(visitedFlagIdsArr || []), [visitedFlagIdsArr]);
+
   // Toast message for conflict resolution feedback
   const [resolutionMessage, setResolutionMessage] = useState(null);
 
@@ -360,6 +367,14 @@ export default function SimplificationValidationPanel({
       setHasReachedLastFlag(true);
     }
   }, [totalFlags, hasReachedLastFlag]);
+
+  // Mark the current flag as visited so its dot retains the ring + half-fill
+  // after the educator navigates away. Fires whenever the current flag's id
+  // changes (initial mount, navigateToFlag, advanceToNextFlag, undo/redo).
+  useEffect(() => {
+    if (!currentFlag) return;
+    setVisitedFlagIdsArr(prev => prev.includes(currentFlag.id) ? prev : [...prev, currentFlag.id]);
+  }, [currentFlag?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ===== DIVIDER DRAGGING LOGIC =====
   useEffect(() => {
@@ -1232,6 +1247,19 @@ export default function SimplificationValidationPanel({
     return colorMap[dimensionName] || '#6b7280'; // Gray fallback
   };
 
+  // Short slug used as a CSS class on `.panel-flag-dot` — keeps the
+  // dot palette in lockstep with `getDimensionColor` above and the
+  // `.dim-<slug>` rules in `ValidationPanel.css`.
+  const dimensionSlug = (flag) => {
+    if (flag?.isConflict || (flag?.dimensions?.length || 0) > 1) return 'conflict';
+    const name = flag?.dimensions?.[0]?.name;
+    if (name === 'semantic_fidelity') return 'semantic';
+    if (name === 'developmental_appropriateness') return 'developmental';
+    if (name === 'cultural_sensitivity') return 'cultural';
+    if (name === 'ethical_transparency') return 'ethical';
+    return 'semantic'; // safe default
+  };
+
   // ===== SWITCH VIEW MODE WITH SCROLL PRESERVATION =====
   const switchViewMode = (newMode) => {
     // Save current scroll position
@@ -1736,6 +1764,45 @@ export default function SimplificationValidationPanel({
                 </button>
               )}
             </div>
+
+            {/* Flag progress strip — shared `.panel-flag-progress`. Each
+                dot is tinted by the flag's DIMENSION so it matches the
+                in-text highlight's color. Hollow → filled marks reviewed;
+                ring + scale marks current. Gives M1/M2 the "where am I
+                in the review" affordance that previously only existed on
+                M3, with the same color language as the highlights. */}
+            {viewMode === 'validation' && totalFlags > 0 && (
+              <div className={`panel-flag-progress ${theme}`}>
+                <span className="panel-flag-progress-label">Flags</span>
+                <div className="panel-flag-progress-dots" role="tablist" aria-label="Flag navigation">
+                  {allFlags.map((flag, i) => {
+                    const status = flagReviewStatus[flag.id]?.status || 'unreviewed';
+                    const isReviewed = status !== 'unreviewed';
+                    const isCurrent = i === currentFlagIndex;
+                    const isVisited = visitedFlagIdSet.has(flag.id);
+                    const dimSlug = dimensionSlug(flag);
+                    const sev = (flag.dimensions[0]?.severity || '').toLowerCase();
+                    return (
+                      <button
+                        key={flag.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isCurrent}
+                        className={`panel-flag-dot dim-${dimSlug} ${isCurrent ? 'current' : ''} ${isReviewed ? 'reviewed' : ''} ${isVisited ? 'visited' : ''}`}
+                        onClick={() => navigateToFlag(i)}
+                        title={`Flag ${i + 1} of ${totalFlags}${flag.isConflict ? ' — conflict' : ` — ${getDimensionDisplayName(flag.dimensions[0]?.name)}`}${sev ? ` (${sev})` : ''}${isReviewed ? ' ✓' : ''}`}
+                      />
+                    );
+                  })}
+                </div>
+                <span className="panel-flag-progress-counter">
+                  {(() => {
+                    const r = allFlags.filter(f => (flagReviewStatus[f.id]?.status || 'unreviewed') !== 'unreviewed').length;
+                    return `${r} / ${totalFlags} reviewed`;
+                  })()}
+                </span>
+              </div>
+            )}
 
             {/* Dimensions View */}
             {viewMode === 'validation' && currentFlag && !currentFlag.isConflict && (() => {
