@@ -5,6 +5,7 @@
 .simplification-tradeoffs-view {
   padding: 1.5rem;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .simplification-tradeoffs-title {
@@ -356,8 +357,11 @@
   color: #c4b5fd !important;
 }
 
-/* EPVL card transition — shimmer sweep + content crossfade, no blur/overlay */
-.dimension-perspective-card.epvl-card {
+/* EPVL card transition — shimmer sweep + content crossfade, no blur/overlay.
+   position/overflow only while wiping: a permanent rounded overflow clip puts
+   the card on its own rasterized layer, which pixel-snaps independently during
+   scroll (text jiggles vs. neighboring cards at fractional devicePixelRatio). */
+.dimension-perspective-card.epvl-card.wiping {
   position: relative;
   overflow: hidden;
 }
@@ -429,9 +433,15 @@
 
 /* Card body: fades and lifts slightly out — no blur */
 .epvl-card-body {
+  transition: opacity 0.18s ease-in, transform 0.18s ease-in;
+}
+
+/* Layer/stacking hints only while the wipe animation runs — a permanent
+   will-change (or stacking context) makes the body rasterize on its own
+   layer, so its text renders unstably vs. the rest of the page on scroll. */
+.dimension-perspective-card.epvl-card.wiping .epvl-card-body {
   position: relative;
   z-index: 1;
-  transition: opacity 0.18s ease-in, transform 0.18s ease-in;
   will-change: opacity, transform;
 }
 

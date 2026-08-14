@@ -1004,6 +1004,7 @@
 .simplification-dimensions-view {
   padding: 2rem;
   overflow: auto;
+  scrollbar-gutter: stable;
   flex: 1;
   background-color: transparent;
 }
@@ -1016,6 +1017,7 @@
 .simplification-validation-view {
   padding: 2rem;
   overflow: auto;
+  scrollbar-gutter: stable;
   flex: 1;
   background-color: transparent;
 }
