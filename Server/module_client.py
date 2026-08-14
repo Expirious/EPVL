@@ -495,6 +495,7 @@ async def integrate(
 async def visualize(
     *, text: str, age: int, api_key: str, style: str = "storybook",
     save_images: bool = False, validation_passes: int = 3,
+    image_quality: str = "high",
 ) -> Dict[str, Any]:
     url = _url("M4_SERVICE_URL")
     if url:
@@ -508,6 +509,7 @@ async def visualize(
                     "style": style,
                     "save_images": save_images,
                     "validation_passes": validation_passes,
+                    "image_quality": image_quality,
                     "job_id": job_id,
                     "module": module or "module_4_visual_renarration",
                 },
@@ -529,12 +531,14 @@ async def visualize(
         validate_before_generation=True,
         validation_passes=validation_passes,
         save_images=save_images,
+        image_quality=image_quality,
     )
 
 
 async def visualize_regenerate(
     *, visual_prompt: str, age: int, api_key: str, style: str = "storybook",
     original_text: str = "", validation_passes: int = 3,
+    image_quality: str = "high",
 ) -> Dict[str, Any]:
     url = _url("M4_SERVICE_URL")
     if url:
@@ -548,6 +552,7 @@ async def visualize_regenerate(
                     "style": style,
                     "original_text": original_text,
                     "validation_passes": validation_passes,
+                    "image_quality": image_quality,
                     "job_id": job_id,
                     "module": module or "module_4_visual_renarration",
                 },
@@ -568,4 +573,5 @@ async def visualize_regenerate(
         original_text=original_text,
         epvl_validator=get_epvl_client(api_key),
         validation_passes=validation_passes,
+        image_quality=image_quality,
     )

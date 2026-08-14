@@ -78,6 +78,19 @@ class MultilingualIntegrator:
                 "cognitive_load": "variable"
             }
     
+    def _get_age_guidance(self, age: int) -> str:
+        """
+        One compact age-differentiation line shared by all three stage
+        prompts: word concreteness + where to sit inside the stage's
+        density band, keyed off the learner's age band.
+        """
+        if age <= 8:
+            return f"**Age guidance ({age}-year-olds)**: Choose only concrete, high-frequency words the learner can picture. Stay at the LOWER end of this stage's density band."
+        elif age <= 10:
+            return f"**Age guidance ({age}-year-olds)**: Prefer common, familiar words. Aim for the MIDDLE of this stage's density band."
+        else:
+            return f"**Age guidance ({age}-year-olds)**: More abstract words are acceptable. The UPPER end of this stage's density band is appropriate."
+
     def _create_stage_1_prompt(
         self,
         text: str,
@@ -92,27 +105,8 @@ class MultilingualIntegrator:
         - Most conservative integration
         """
 
-        return f"""You are a multilingual pedagogy expert. Embed {target_language} keywords into {source_language} text for {age}-year-old learners.
-
-## STAGE 1: FOUNDATION
-
-**Density**: 5-10% — only 1-2 {target_language} words per sentence
-**Allowed**: Concrete nouns and adjectives ONLY
-**Forbidden**: Verbs, prepositions, connectors, articles, pronouns
-
----
-
-## RULES
-
-1. Replace ONLY 1-2 high-impact nouns or adjectives per sentence
-2. Keep ALL {source_language} articles ("the", "a") — never replace with {target_language} articles
-3. Keep ALL verbs in {source_language}
-4. Keep ALL sentence structure in {source_language}
-5. Choose words inferrable from context
-
----
-
-## EXAMPLE ({target_language})
+        if target_language.strip().lower() in ("german", "deutsch"):
+            example_section = f"""## EXAMPLE ({target_language})
 
 **Original**: "The brave knight rode through the dark forest, searching for the lost princess."
 
@@ -124,7 +118,36 @@ class MultilingualIntegrator:
 
 **WRONG**:
 ❌ "Der brave Ritter ritt durch den dunklen Wald" — too much translation
-❌ "The brave Ritter rode through the dunklen forest" — adjective should be base form "dunkel" not "dunklen"
+❌ "Der brave Ritter rode through the dark Wald" — article translated ("the" → "Der"); articles must stay {source_language}"""
+        else:
+            example_section = f"""## EXAMPLE PATTERN
+
+No worked example is shown for {target_language}. Apply this pattern: replace only 1-2 concrete nouns or adjectives per sentence with common {target_language} equivalents, and keep all articles, pronouns, verbs, and sentence structure in {source_language}."""
+
+        return f"""You are a multilingual pedagogy expert. Embed {target_language} keywords into {source_language} text for {age}-year-old learners.
+
+## STAGE 1: FOUNDATION
+
+**Density**: 5-10% — only 1-2 {target_language} words per sentence
+**Allowed**: Concrete nouns and adjectives ONLY
+**Forbidden**: Verbs, prepositions, connectors, articles, pronouns
+
+{self._get_age_guidance(age)}
+
+---
+
+## RULES
+
+1. Replace ONLY 1-2 high-impact nouns or adjectives per sentence
+2. Keep ALL {source_language} articles ("the", "a") — never replace with {target_language} articles
+3. Keep ALL verbs in {source_language}
+4. Keep ALL sentence structure in {source_language}
+5. Choose words inferrable from context
+6. Inflect inserted {target_language} words to fit the sentence context when the target grammar requires it (e.g. German attributive adjectives take endings: "the dunklen Wald"); use the base/dictionary form only where the target grammar calls for it (predicative position)
+
+---
+
+{example_section}
 
 ---
 
@@ -157,16 +180,42 @@ Begin Stage 1 integration. Use exactly 1-2 {target_language} nouns or adjectives
         - 15-25% density (3-5 words per sentence)
         """
 
+        if target_language.strip().lower() in ("german", "deutsch"):
+            example_section = f"""## EXAMPLE ({target_language})
+
+**Original**: "The brave knight rode through the dark forest, searching for the lost princess."
+
+**Stage 2 (Cumulative)**: "The tapfere Ritter ritt through the dunklen Wald, searching for the verlorene Prinzessin."
+
+Analysis:
+→ Nouns: knight → Ritter, forest → Wald, princess → Prinzessin ✓
+→ Adjectives: brave → tapfere, dark → dunklen, lost → verlorene ✓
+→ Verbs: rode → ritt ✓
+→ Total: 6 {target_language} words
+→ Prepositions stay {source_language}: "through", "for" ✓
+→ Articles stay {source_language}: "The", "the" ✓
+
+**WRONG**:
+❌ "The brave Ritter ritt through the dark Wald" — missing adjectives (brave, dark not translated)
+❌ "The tapfere Ritter rode through the dunklen Wald" — missing verb (rode not translated)
+❌ "The brave Ritter rode through the dark Wald, searching for the lost Prinzessin" — only nouns, no adjectives or verbs"""
+        else:
+            example_section = f"""## EXAMPLE PATTERN
+
+No worked example is shown for {target_language}. Apply this pattern: replace key nouns, descriptive adjectives, and at least one verb with common {target_language} equivalents (3-5 {target_language} words per sentence), keeping all articles, prepositions, connectors, pronouns, and sentence structure in {source_language}."""
+
         return f"""You are a multilingual pedagogy expert. Embed {target_language} keywords into {source_language} text for {age}-year-old learners.
 
 ## STAGE 2: EXPANSION (CUMULATIVE)
 
 **Density**: 15-25% — 3-5 {target_language} words per sentence
-**Required Word Types**: 
+**Required Word Types**:
   - Nouns (from Stage 1)
-  - Adjectives (from Stage 1)  
+  - Adjectives (from Stage 1)
   - Verbs (NEW in Stage 2)
 **Forbidden**: Prepositions, connectors, articles, pronouns
+
+{self._get_age_guidance(age)}
 
 ---
 
@@ -191,27 +240,11 @@ You MUST include ALL THREE word types. Missing any category is incorrect.
 6. Keep ALL prepositions in {source_language} (through, into, for, to, etc.)
 7. Keep ALL connectors in {source_language} (and, but, or, etc.)
 8. Use base form or simple past verbs
+9. Inflect inserted {target_language} words to fit the sentence context when the target grammar requires it (e.g. German attributive adjectives take endings: "the dunklen Wald"); use the base/dictionary form only where the target grammar calls for it (predicative position)
 
 ---
 
-## EXAMPLE ({target_language})
-
-**Original**: "The brave knight rode through the dark forest, searching for the lost princess."
-
-**Stage 2 (Cumulative)**: "The tapfere Ritter ritt through the dunklen Wald, searching for the verlorene Prinzessin."
-
-Analysis:
-→ Nouns: knight → Ritter, forest → Wald, princess → Prinzessin ✓
-→ Adjectives: brave → tapfere, dark → dunklen, lost → verlorene ✓
-→ Verbs: rode → ritt ✓
-→ Total: 6 {target_language} words
-→ Prepositions stay {source_language}: "through", "for" ✓
-→ Articles stay {source_language}: "The", "the" ✓
-
-**WRONG**:
-❌ "The brave Ritter ritt through the dark Wald" — missing adjectives (brave, dark not translated)
-❌ "The tapfere Ritter rode through the dunklen Wald" — missing verb (rode not translated)
-❌ "The brave Ritter rode through the dark Wald, searching for the lost Prinzessin" — only nouns, no adjectives or verbs
+{example_section}
 
 ---
 
@@ -246,18 +279,45 @@ Begin Stage 2 (cumulative) integration. Include nouns, adjectives, AND verbs."""
         - Still NOT a translation — most text stays in source language
         """
 
+        if target_language.strip().lower() in ("german", "deutsch"):
+            example_section = f"""## EXAMPLE ({target_language})
+
+**Original**: "The brave knight rode through the dark forest, searching for the lost princess."
+
+**Stage 3 (Fully Cumulative)**: "The tapfere Ritter ritt durch the dunklen Wald, searching für the verlorene Prinzessin."
+
+Analysis:
+→ Nouns: knight → Ritter, forest → Wald, princess → Prinzessin ✓
+→ Adjectives: brave → tapfere, dark → dunklen, lost → verlorene ✓
+→ Verbs: rode → ritt ✓
+→ Prepositions: through → durch, for → für ✓
+→ Total: 8 {target_language} words
+→ Articles STILL {source_language}: "The", "the" ✓
+
+**WRONG**:
+❌ "The brave Ritter ritt durch the dark Wald" — missing adjectives and only partial nouns
+❌ "The tapfere Ritter ritt through the dunklen Wald" — missing preposition (through not translated)
+❌ "Der tapfere Ritter ritt durch den dunklen Wald" — this is 90% translation, not integration (articles translated)
+❌ "The brave Ritter ritt durch des Waldes Tiefe" — genitive "des Waldes" mixed with {source_language}"""
+        else:
+            example_section = f"""## EXAMPLE PATTERN
+
+No worked example is shown for {target_language}. Apply this pattern: replace key nouns, adjectives, at least one verb, and at least one preposition or connector with common {target_language} equivalents (5-8 {target_language} words per sentence), keeping all articles and pronouns in {source_language} and every sentence readable as {source_language}."""
+
         return f"""You are a multilingual pedagogy expert. Embed {target_language} keywords into {source_language} text for {age}-year-old learners.
 
 ## STAGE 3: INTEGRATION (FULLY CUMULATIVE)
 
 **Density**: 30-40% — 5-8 {target_language} words per sentence
-**Required Word Types**: 
+**Required Word Types**:
   - Nouns (from Stage 1)
   - Adjectives (from Stage 1)
   - Verbs (from Stage 2)
   - Prepositions (NEW in Stage 3)
   - Connectors (NEW in Stage 3)
 **Still Forbidden**: {target_language} articles, pronouns
+
+{self._get_age_guidance(age)}
 
 ---
 
@@ -292,28 +352,11 @@ Keep ALL {source_language} articles ("the", "a") — NEVER use {target_language}
 7. Keep sentence readable as {source_language}
 8. No genitive constructions mixing languages
 9. No separable verbs split across languages
+10. Inflect inserted {target_language} words to fit the sentence context when the target grammar requires it (e.g. German attributive adjectives take endings: "the dunklen Wald"); use the base/dictionary form only where the target grammar calls for it (predicative position)
 
 ---
 
-## EXAMPLE ({target_language})
-
-**Original**: "The brave knight rode through the dark forest, searching for the lost princess."
-
-**Stage 3 (Fully Cumulative)**: "The tapfere Ritter ritt durch the dunklen Wald, searching für the verlorene Prinzessin."
-
-Analysis:
-→ Nouns: knight → Ritter, forest → Wald, princess → Prinzessin ✓
-→ Adjectives: brave → tapfere, dark → dunklen, lost → verlorene ✓
-→ Verbs: rode → ritt ✓
-→ Prepositions: through → durch, for → für ✓
-→ Total: 8 {target_language} words
-→ Articles STILL {source_language}: "The", "the" ✓
-
-**WRONG**:
-❌ "The brave Ritter ritt durch the dark Wald" — missing adjectives and only partial nouns
-❌ "The tapfere Ritter ritt through the dunklen Wald" — missing preposition (through not translated)
-❌ "Der tapfere Ritter ritt durch den dunklen Wald" — this is 90% translation, not integration (articles translated)
-❌ "The brave Ritter ritt durch des Waldes Tiefe" — genitive "des Waldes" mixed with {source_language}
+{example_section}
 
 ---
 
@@ -461,6 +504,11 @@ Take the Stage 2 output above and ADD {target_language} prepositions/connectors 
 
 Return ONLY the Stage 3 integrated text. No commentary."""
 
+    # NOTE: Benchmark-only path — unreachable from services/m3/app.py
+    # (production routes through integrate_all_stages /
+    # integrate_all_stages_with_validation). Its chained prompts double-send
+    # the passage (original text + previous stage output in every call), so
+    # do not adopt this path for production without fixing that first.
     async def integrate_all_stages_chained(
         self,
         text: str,

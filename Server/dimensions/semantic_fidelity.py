@@ -52,20 +52,22 @@ Examples:
 - "The storm raged like his heart" → "It was raining" → MODERATE (symbolic content lost)
 - "furious" → "very angry" → MINOR (acceptable simplification, meaning intact)
 
+Omissions: when source content (a sentence, motivation, or symbol) is REMOVED entirely and no remnant survives in the transformed text, there is no span to flag directly — anchor the flag to the smallest adjacent span where the omitted content belonged, state in `description` exactly what was omitted, and let `suggestion` reinstate or restore it in age-appropriate form.
+
 ---
 
-## Emotional Ambiguity — affective cues are contradictory or unreadable at target age
+## Emotional Ambiguity — affective cues are contradictory or obscure interpretive clarity
 
-Flag contradictory/opposing emotions without explanation, unclear character response to major events, or atmospheric/affective signals that conflict. Explained ambivalence ("happy to see him but sad he was leaving") is NOT a flag — that's productive complexity.
+Flag contradictory/opposing emotions without explanation, unclear character response to major events, or atmospheric/affective signals that conflict — confusion that would trip ANY reader, not just the target age (age-specific accessibility belongs to Developmental Appropriateness). Explained ambivalence ("happy to see him but sad he was leaving") is NOT a flag — that's productive complexity.
 
-Severity: minor=slight ambiguity resolvable from context · moderate=contradiction needs teacher clarification · major=pervasive emotional confusion obscuring plot · critical=affective logic misleading or inaccessible.
+Severity: minor=slight ambiguity resolvable from context · moderate=contradiction needs teacher clarification · major=pervasive emotional confusion obscuring plot · critical=affective logic misleading or contradictory.
 
 Examples:
 - "The hero laughed at his friend's death" with no irony scaffolding → CRITICAL
 - "She was terrified but didn't move or show fear" → MODERATE
-- "He felt strange emotions he couldn't name" → MINOR (age-appropriate complexity)
+- "He felt strange emotions he couldn't name" → MINOR (productive complexity)
 
-When source is itself ambiguous (Shakespeare, poetry): only flag if the transformation amplifies confusion beyond the original or makes the ambiguity inappropriate for the target age without scaffolding.
+When source is itself ambiguous (Shakespeare, poetry): only flag if the transformation amplifies confusion beyond the original.
 
 ---
 

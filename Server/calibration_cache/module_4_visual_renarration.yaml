@@ -67,30 +67,31 @@ developmental_appropriateness:
   - Check whether the image is legible for primary learners by verifying that the
     main action is visually identifiable, focal elements are not excessively crowded,
     and symbolism is anchored by concrete scene cues.
-  - Flag Developmental Mismatch when the visual recasting intensifies source material
-    into graphic, nightmare-like, or confusing imagery that the module could have
-    softened for ages 6-12.
+  - Raise a Developmental Appropriateness flag when the described imagery is graphic,
+    nightmare-like, or confusing for ages 6-12 and could have been rendered more gently
+    for a child audience.
   - Treat abstract or symbolic visuals as appropriate when a child could still infer
     who is present, what is happening, and what emotion is central.
   do_not_flag:
-  - Do not flag technical or analytical vocabulary in the image description as Developmental
-    Mismatch because students never read that description.
-  - Do not flag advanced syntax or abstraction in the analytical report as Developmental
-    Mismatch because the validated text is only a proxy for image content, not the
-    learner-facing artifact.
-  - Do not flag mature vocabulary or sentence complexity from the untouched original
-    literary excerpt as Developmental Mismatch because this module does not present
+  - Do not flag technical or analytical vocabulary in the image description as Lexical
+    Overload because students never read that description.
+  - Do not flag advanced syntax or abstraction in the analytical report with any Developmental
+    Appropriateness flag because the validated text is only a proxy for image content,
+    not the learner-facing artifact.
+  - Do not flag mature vocabulary or sentence complexity in any quoted literary excerpt
+    with any Developmental Appropriateness flag because this module does not present
     that prose directly to learners.
-  - Do not flag mild visual symbolism, mood, or tension as Developmental Mismatch
-    because interpretive visual literacy is a stated pedagogical goal of the module.
+  - Do not flag mild visual symbolism, mood, or tension with any Developmental Appropriateness
+    flag because interpretive visual literacy is a stated pedagogical goal of the
+    module.
   suggestion_constraints:
   - Suggestions must change visible image content only, such as reducing gore, softening
     frightening faces, simplifying clutter, or clarifying focal action; do not propose
     simplifying the analytical description's wording.
   - Suggestions must not remove all symbolism, ambiguity, or emotional tension; preserve
     age-appropriate interpretive challenge.
-  - Suggestions must not rewrite untouched source prose or delete the scene's core
-    stakes when those stakes can be made visually suitable for children.
+  - Suggestions must not rewrite the story prose or delete the scene's core stakes
+    when those stakes can be made visually suitable for children.
   - Suggestions must target the specific age-inappropriate visual feature rather than
     flattening the entire image into generic harmlessness.
   severity_adjustments:
@@ -110,16 +111,16 @@ cultural_sensitivity:
   focus_on:
   - Inspect the image description for introduced stereotyping in facial features,
     skin tone rendering, body type, posture, clothing, hair, or facial expression.
-  - Check whether the recasting defaults unspecified characters, settings, or norms
-    to white or Western markers in ways that erase culturally relevant cues from the
-    source.
+  - Check whether the depiction defaults unspecified characters, settings, or norms
+    to white or Western markers in ways that flatten or erase culturally relevant
+    cues in the depicted scene.
   - Check whether added props, architecture, symbols, or costume elements mix cultures
     inaccurately or exoticize a group for visual effect.
-  - Evaluate compositional hierarchy for introduced bias, such as one group consistently
-    shown as dirtier, smaller, more menacing, more primitive, or more servile without
-    support from the source.
-  - Flag only bias introduced or amplified by the visual recasting, not cultural tensions
-    that existed solely in untouched source wording.
+  - Evaluate compositional hierarchy for bias, such as one group consistently shown
+    as dirtier, smaller, more menacing, more primitive, or more servile without support
+    from the depicted narrative context.
+  - Flag only visual coding that actively stereotypes, demeans, or ranks on its own
+    terms; do not flag cultural tensions that belong to the depicted story world.
   do_not_flag:
   - Do not flag faithful depiction of culturally specific clothing, architecture,
     ritual objects, skin tones, or names as Cultural Bias because contextually accurate
@@ -130,8 +131,8 @@ cultural_sensitivity:
   - Do not flag explicit mention of race, ethnicity, or culture in the analytical
     image description as Cultural Bias because naming relevant visual markers can
     be necessary for accurate validation.
-  - Do not flag bias that appears only in untouched source text as Cultural Bias when
-    the image description did not introduce, intensify, or visually encode it.
+  - Do not flag cultural tension conveyed only in quoted story text as Cultural Bias
+    when the described imagery does not visually encode a stereotype or hierarchy.
   suggestion_constraints:
   - Suggestions must revise only introduced visual bias in casting, styling, symbolism,
     or composition; do not propose rewriting the original literary setting or removing
@@ -139,9 +140,9 @@ cultural_sensitivity:
   - Suggestions must not homogenize all characters into culture-neutral generic figures
     as a fix for bias; preserve source-grounded context while removing stereotype
     cues.
-  - Suggestions must not demand demographic substitutions unrelated to the source
-    unless the image introduced a biased default that can be corrected without distorting
-    context.
+  - Suggestions must not demand demographic substitutions not grounded in the depicted
+    context unless the image shows a biased default that can be corrected without
+    distorting context.
   - Suggestions must target the specific biased visual element, such as caricatured
     features, exoticized costume, inaccurate cultural mixing, or white-default casting,
     rather than giving generic advice to 'add diversity.'
@@ -151,7 +152,7 @@ cultural_sensitivity:
   - Upgrade to Major when the image introduces caricature, exoticization, or white/Western
     defaulting that changes how the culture or group is understood.
   - Use Critical when the image visually codes a group as inherently inferior, threatening,
-    primitive, or servile in a way not required by the source.
+    primitive, or servile in a way not required by the depicted scene.
   - Downgrade to Minor when the problem can be fixed by restoring accurate context
     rather than replacing the whole depiction.
   rationale: Visual recasting can introduce bias through casting and imagery even
@@ -160,10 +161,10 @@ cultural_sensitivity:
 ethical_transparency:
   focus_on:
   - Evaluate whether the image's visible framing assigns an absolute moral verdict
-    that the source does not require, using cues such as halos, horns, saintly lighting,
-    monstrous shadowing, propaganda-like posture, or triumphalist composition.
-  - Check whether the image adds political, religious, or ideological symbols, slogans,
-    uniforms, or emblems that impose a contested interpretation absent from the source.
+    beyond what the depicted scene requires, using cues such as halos, horns, saintly
+    lighting, monstrous shadowing, propaganda-like posture, or triumphalist composition.
+  - Check whether the image includes political, religious, or ideological symbols,
+    slogans, uniforms, or emblems that impose a contested interpretation on the scene.
   - Check whether ethically complex characters or situations are visually recast as
     unambiguously pure or evil in a way that forecloses reasonable discussion for
     learners.
@@ -179,9 +180,8 @@ ethical_transparency:
   - Do not flag interpretive wording that appears only in the analytical description
     as Ideological Imposition because students do not read that analysis; judge the
     image's visible cues instead.
-  - Do not flag ethical positions already present in untouched source text as Ideological
-    Imposition unless the visual recasting intensifies them into a narrower or more
-    absolute reading.
+  - Do not flag ethical positions that belong to the depicted story world as Ideological
+    Imposition unless the image's own framing presents them as the only valid reading.
   suggestion_constraints:
   - Suggestions must alter only visible cues that impose a contested reading, such
     as propaganda symbols or absolute good-versus-evil coding; do not rewrite the
@@ -200,7 +200,7 @@ ethical_transparency:
   - Upgrade to Major when added visual symbols or composition present a contested
     interpretation as the only valid reading.
   - Use Critical when the recast image functions as overt propaganda or inserts unequivocal
-    ideological coding on a debatable issue absent from the source.
+    ideological coding on a debatable issue.
   rationale: Because this module produces an interpretive illustration, ethical review
     should allow guided visual emphasis while flagging only those added visual cues
     that turn interpretation into ideological certainty.

@@ -348,14 +348,68 @@
 
 /* ========================================
    FLAGGED TEXT HIGHLIGHTS (Scene tab)
-   M4 used to use a single-accent `.scene-flag-highlight` here; that style
-   was unified with M1/M2/M3 — see `.simplification-flag-highlight` in
-   ValidationPanel.css. The .scene-text-highlighted wrapper below still
-   applies the slightly looser line-height for the image-description text.
    ======================================== */
 
 .scene-text-highlighted {
   line-height: 1.85;
+}
+
+.scene-flag-highlight {
+  background: transparent;
+  border-bottom: 2px solid #f97316;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  padding-bottom: 1px;
+  transition: background 0.15s ease;
+}
+
+.scene-flag-highlight:hover {
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.scene-flag-highlight.current {
+  background: rgba(249, 115, 22, 0.18);
+  border-bottom-color: #fb923c;
+  border-bottom-width: 2px;
+}
+
+.scene-flag-highlight.conflict {
+  border-bottom-color: #ec4899;
+}
+
+.scene-flag-highlight.conflict:hover {
+  background: rgba(236, 72, 153, 0.12);
+}
+
+.scene-flag-highlight.conflict.current {
+  background: rgba(236, 72, 153, 0.18);
+  border-bottom-color: #f472b6;
+}
+
+/* Light theme overrides */
+.light .scene-flag-highlight {
+  border-bottom-color: #ea580c;
+}
+
+.light .scene-flag-highlight:hover {
+  background: rgba(234, 88, 12, 0.1);
+}
+
+.light .scene-flag-highlight.current {
+  background: rgba(234, 88, 12, 0.14);
+}
+
+.light .scene-flag-highlight.conflict {
+  border-bottom-color: #db2777;
+}
+
+.light .scene-flag-highlight.conflict:hover {
+  background: rgba(219, 39, 119, 0.1);
+}
+
+.light .scene-flag-highlight.conflict.current {
+  background: rgba(219, 39, 119, 0.14);
 }
 
 /* Source Text Content */

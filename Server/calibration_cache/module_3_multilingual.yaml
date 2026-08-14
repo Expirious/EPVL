@@ -78,28 +78,28 @@ developmental_appropriateness:
   - Check whether local coherence around inserted words still supports age-appropriate
     inference, especially for ages 6-8; the preserved English structure should continue
     to scaffold the foreign words.
-  - Check only developmental load introduced by the module's replacements and any
-    local disruptions those replacements cause; ignore unchanged source complexity
-    outside the transformed tokens.
+  - Check only developmental load created by the inserted target-language tokens and
+    local disruptions around them; do not assess the complexity of the English text
+    apart from those insertions.
   do_not_flag:
-  - Do not flag target-language vocabulary as Developmental Mismatch solely because
-    it is unfamiliar; unfamiliar foreign words are the intended learning content of
-    this module.
+  - Do not flag target-language vocabulary as Lexical Overload solely because it is
+    unfamiliar; unfamiliar foreign words are the intended learning content of this
+    module.
   - Do not flag mixed-language sentences as syntactically too advanced when the English
     sentence structure is preserved; evaluate added load from insertion density and
     clustering instead.
-  - Do not flag the source text's unchanged English vocabulary, abstraction, syntax,
-    or emotional intensity as Developmental Mismatch because those elements were not
-    transformed by this module.
-  - Do not flag the absence of full word-by-word glosses as Developmental Mismatch
-    when the surrounding English context still scaffolds the inserted term.
+  - Do not flag the English frame text's vocabulary, abstraction, syntax, or emotional
+    intensity with any Developmental Appropriateness flag because only the inserted
+    target-language tokens are in this module's scope.
+  - Do not flag the absence of full word-by-word glosses as Lexical Overload when
+    the surrounding English context still scaffolds the inserted term.
   suggestion_constraints:
   - Suggestions must preserve translanguaging; improve age fit by choosing higher-frequency
     target-language words, redistributing insertions, or reducing clusters, not by
     reverting foreign words to English.
   - Limit revisions to inserted tokens and their immediate local supports; do not
-    simplify untouched English sentences, plot content, or emotional material from
-    the source.
+    simplify the English frame sentences, plot content, or emotional material around
+    them.
   - Preserve the module's intended stage band unless the transformed text exceeds
     that stage's own density or part-of-speech limits.
   - Do not propose metalinguistic explanations or abstract grammar commentary that
@@ -114,25 +114,25 @@ developmental_appropriateness:
   - If Stage 3 function-word integration makes multiple consecutive sentences uninterpretable
     without prior translation knowledge, upgrade severity from Minor to Major because
     parsing support has broken down.
-  - Do not assign any developmental severity based on advanced English source material
-    that the module did not modify.
+  - Do not assign any developmental severity based on the advanced English prose surrounding
+    the inserted tokens.
   rationale: Developmental validation for translanguaging should measure the processing
     load added by foreign-word insertion and staging, not punish the module for making
     learners encounter new target-language words.
 cultural_sensitivity:
   focus_on:
   - Check whether any inserted target-language word is actually pejorative, derogatory,
-    gender-marked, status-marked, or exclusionary in its own language when the source
-    term was neutral.
-  - Check whether replacements involving people, identities, roles, or social groups
-    introduce hierarchy, othering, or culturally loaded distinctions that were absent
-    from the source.
+    gender-marked, status-marked, or exclusionary in its own language, judged on its
+    own terms in context.
+  - Check whether inserted words for people, identities, roles, or social groups carry
+    hierarchy, othering, or culturally loaded distinctions that the surrounding text
+    does not support.
   - Check whether the module introduces biased dialect, region, or register choices
     only when those choices create exclusion or misrepresentation in context.
   - Check whether any new framing added around the foreign words presents the target
     language as exotic, strange, inferior, or superior.
-  - Check only the cultural effects of inserted words and any new framing the module
-    added; compare against the original to isolate bias introduced by the transformation.
+  - Check only the cultural effects of the inserted words and the framing immediately
+    around them, judged as they appear in the text.
   do_not_flag:
   - Do not flag the presence of non-English words as Cultural Bias because multilingual
     inclusion is the module's explicit pedagogical purpose, not othering by itself.
@@ -141,9 +141,9 @@ cultural_sensitivity:
   - Do not flag use of German, French, or Spanish vocabulary as Cultural Bias solely
     because those languages are named in the module examples; evaluate the actual
     inserted wording and framing instead.
-  - Do not flag stereotypes, omissions, or hierarchies already present in untouched
-    source text as Cultural Bias because they are outside this module's transformation
-    scope.
+  - Do not flag stereotypes, omissions, or hierarchies carried by the English frame
+    text as Cultural Bias because only the inserted words and their framing are within
+    this module's scope.
   suggestion_constraints:
   - Suggestions must never remove multilingual elements to avoid alleged exclusion;
     fix bias by selecting a neutral target-language equivalent or adjusting any biased
@@ -162,26 +162,25 @@ cultural_sensitivity:
     clear harm, rate it Minor or low Moderate rather than Major.
   - If an inserted term is a slur, colonial label, degrading address form, or explicitly
     hierarchical ethnonym, upgrade severity to Major or Critical.
-  - Assign no cultural-bias severity for problematic source content that remained
-    untouched by this module.
+  - Assign no cultural-bias severity for problematic content carried by the English
+    frame text outside the insertions.
   rationale: Because this module's cultural impact comes from the exact foreign words
     and framing it introduces, validation should target biased lexical choices rather
     than multilingualism itself.
 ethical_transparency:
   focus_on:
   - Check whether inserted target-language verbs, connectors, prepositions, or modifiers
-    change the source passage's level of certainty, obligation, permission, causality,
-    or moral judgment.
-  - Check whether a chosen translation resolves a genuinely ambiguous or polysemous
-    source word into a single interpretation when the original left interpretive space
-    open.
-  - Check whether Stage 3 function-word replacements such as contrastive or causal
-    connectors strengthen an inference that the source only implied or weaken nuance
-    that the source preserved.
+    assert stronger certainty, obligation, permission, causality, or moral judgment
+    than the surrounding passage supports.
+  - Check whether an inserted word forces a single narrow interpretation at a point
+    where the surrounding passage otherwise leaves interpretive space open.
+  - Check whether Stage 3 function words such as contrastive or causal connectors
+    assert an inference more strongly than the surrounding context justifies or flatten
+    nuance the passage otherwise carries.
   - Check whether any new explanatory wording around the inserted foreign words tells
     learners what to think rather than helping them understand the vocabulary.
-  - Check only interpretive closure introduced by the module's inserted words or local
-    framing; ignore ideological issues already present in untouched source sentences.
+  - Check only interpretive closure created by the inserted words or their local framing;
+    ignore ideological content carried by the English frame text.
   do_not_flag:
   - Do not flag bilingual or code-mixed delivery as Ideological Imposition because
     language mixing does not, by itself, prescribe a belief or interpretation.
@@ -190,15 +189,15 @@ ethical_transparency:
     is not foreclosure of thought.
   - Do not flag comprehension scaffolding for foreign words as Ideological Imposition
     when it supports access without adding new moral or political conclusions.
-  - Do not flag ethical certainty or interpretive closure already present in unchanged
-    source text as Ideological Imposition because those claims were not introduced
-    by this module.
+  - Do not flag ethical certainty or interpretive closure expressed in the English
+    frame text as Ideological Imposition because only the inserted words and their
+    framing are in this module's scope.
   suggestion_constraints:
   - Suggestions must preserve translanguaging; address ethical-transparency problems
     by revising the inserted target-language word or immediate local phrasing, not
     by rewriting the whole passage in English.
-  - Restrict revisions to inserted words and any module-added glosses; do not add
-    new disclaimers, counterarguments, or moral commentary to untouched source material.
+  - Restrict revisions to inserted words and their glosses; do not add new disclaimers,
+    counterarguments, or moral commentary to the English frame text.
   - Do not propose removing all target-language function words merely to restore nuance;
     identify the specific inserted connector, preposition, or verb that created the
     closure.
@@ -209,9 +208,9 @@ ethical_transparency:
     unchanged as no issue for this dimension.
   - If a translation only slightly narrows ambiguity without changing the text's ethical
     stance, classify it as Minor rather than Major.
-  - If an inserted connector or verb changes possibility into certainty, permission
-    into obligation, or description into moral verdict, upgrade severity from Moderate
-    to Major.
+  - If an inserted connector or verb expresses certainty where the context supports
+    only possibility, obligation where it supports permission, or moral verdict where
+    it supports description, upgrade severity from Moderate to Major.
   - If multiple inserted function words systematically convert a nuanced passage into
     a single mandated interpretation, upgrade severity from Major to Critical.
   rationale: Ethical risk in this module arises only when translation choices alter

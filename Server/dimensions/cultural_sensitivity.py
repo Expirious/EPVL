@@ -71,11 +71,13 @@ Severity: minor=age-appropriate complexity reduction · moderate=one interpretat
 
 Examples: "Scholars disagree about..." → "Everyone knows..." → MAJOR · "The character faced a moral dilemma" → "The character made the wrong choice" → MODERATE · adding "This was clearly unjust" to ambiguous source → MODERATE.
 
+Boundary with Ethical Transparency's "Ideological Imposition": this dimension owns value-imposition that operates through CULTURAL framing or group representation. Pure interpretive foreclosure with no cultural/group content (a one-sided reading of the narrative itself) belongs to Ethical Transparency — do not duplicate it here.
+
 Bias categories: default ["ideological"]. Add "representational" when the imposition operates through a group stereotype ("colonizers civilized the locals" → [representational, ideological]). Add "data" when the imposed framing is also the dominant-culture default.
 
 ---
 
-Distinguishing the two: Cultural Bias = hierarchical framings of cultural difference. Ideological Overreach = imposing contested values as facts. They can co-occur when bias is embedded in supposedly neutral simplification.
+Distinguishing the two: Cultural Bias = hierarchical framings of cultural difference. Ideological Overreach = imposing contested values as facts through cultural/group framing. They can co-occur when bias is embedded in supposedly neutral simplification.
 """
 
 

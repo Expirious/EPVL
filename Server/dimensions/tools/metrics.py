@@ -35,7 +35,7 @@ def reset(start_overall_timer: bool = True) -> None:
 
 
 def record(label: str, prompt_tokens: int, completion_tokens: int,
-           elapsed: float, model: str) -> None:
+           elapsed: float, model: str, cached_tokens: int = 0) -> None:
     with _lock:
         _calls.append({
             'label': label,
@@ -43,6 +43,10 @@ def record(label: str, prompt_tokens: int, completion_tokens: int,
             'prompt_tokens': prompt_tokens,
             'completion_tokens': completion_tokens,
             'total_tokens': prompt_tokens + completion_tokens,
+            # Portion of prompt_tokens served from the provider prompt cache
+            # (usage.prompt_tokens_details.cached_tokens) — the signal that
+            # verifies the cache-alignment levers actually land.
+            'cached_tokens': cached_tokens,
             'elapsed_seconds': elapsed,
         })
 
@@ -109,7 +113,9 @@ def install() -> bool:
             usage = getattr(resp, 'usage', None)
             pt = int(getattr(usage, 'prompt_tokens', 0) or 0) if usage else 0
             ct = int(getattr(usage, 'completion_tokens', 0) or 0) if usage else 0
-            record(label, pt, ct, elapsed, str(model))
+            ptd = getattr(usage, 'prompt_tokens_details', None) if usage else None
+            cached = int(getattr(ptd, 'cached_tokens', 0) or 0) if ptd else 0
+            record(label, pt, ct, elapsed, str(model), cached_tokens=cached)
             return resp
         except Exception as e:
             elapsed = time.perf_counter() - t0
@@ -131,6 +137,7 @@ def summary(tag: str = '') -> Dict[str, Any]:
         'prompt_tokens': 0,
         'completion_tokens': 0,
         'total_tokens': 0,
+        'cached_tokens': 0,
         'sum_elapsed_seconds': 0.0,
     })
     for c in snap:
@@ -139,6 +146,7 @@ def summary(tag: str = '') -> Dict[str, Any]:
         b['prompt_tokens'] += c['prompt_tokens']
         b['completion_tokens'] += c['completion_tokens']
         b['total_tokens'] += c['total_tokens']
+        b['cached_tokens'] += c.get('cached_tokens', 0)
         b['sum_elapsed_seconds'] += c['elapsed_seconds']
     return {
         'tag': tag,
@@ -148,6 +156,7 @@ def summary(tag: str = '') -> Dict[str, Any]:
             'prompt_tokens': sum(c['prompt_tokens'] for c in snap),
             'completion_tokens': sum(c['completion_tokens'] for c in snap),
             'total_tokens': sum(c['total_tokens'] for c in snap),
+            'cached_tokens': sum(c.get('cached_tokens', 0) for c in snap),
             'sum_per_call_elapsed_seconds': round(sum(c['elapsed_seconds'] for c in snap), 2),
         },
         'by_label': {

@@ -64,42 +64,42 @@ developmental_appropriateness:
   - Check whether the pattern of blanks creates excessive cognitive load for primary
     readers, especially when several "_____" placeholders occur in one short sentence
     or across consecutive lines.
-  - Check whether removing an emotional or safety-relevant adjective leaves children
+  - Check whether a blank at an emotionally or safety-relevant slot leaves children
     without enough context to tell whether a scene is calm, dangerous, sad, or urgent
     when that cue is necessary for age-appropriate comprehension.
-  - Check whether adjective stripping makes basic scene-setting or reference tracking
-    too vague for concrete understanding by 6-12-year-olds, even though the original
-    passage remained clear.
+  - Check whether the blanks make basic scene-setting or reference tracking too vague
+    for concrete understanding by 6-12-year-olds.
   - Check whether the stripped version now requires abstract inferencing that is not
     scaffolded by nearby context and would exceed the worksheet format's likely primary-grade
     use.
   do_not_flag:
-  - Do not flag the fill-in-the-blank format itself as Developmental Mismatch because
-    completing blanks is the intended student task of this worksheet.
+  - Do not flag the fill-in-the-blank format itself with any Developmental Appropriateness
+    flag because completing blanks is the intended student task of this worksheet.
   - Do not flag the absence of replacement adjectives as a vocabulary deficiency because
     the system is exporting an unfinished lexical-reinvention scaffold, not a completed
     reading passage.
-  - Do not flag unchanged source vocabulary, syntax, or content as Developmental Mismatch
-    unless the adjective removal specifically made those untouched elements harder
-    to process.
-  - Do not flag manageable inferential work as Developmental Mismatch when the surrounding
-    context still supports a concrete, age-appropriate reading.
+  - Do not flag the surrounding non-blank vocabulary, syntax, or content with any
+    Developmental Appropriateness flag unless nearby blanks specifically make those
+    elements harder to process.
+  - Do not flag manageable inferential work with any Developmental Appropriateness
+    flag when the surrounding context still supports a concrete, age-appropriate reading.
   suggestion_constraints:
   - Preserve the worksheet format; do not suggest converting the passage into a fully
     completed text or replacing all blanks with supplied adjectives.
-  - Limit suggestions to specific stripped adjective sites, blank density, or immediate
-    local scaffolds caused by the stripping; do not propose wholesale simplification
-    of untouched source wording.
+  - Limit suggestions to specific blank sites, blank density, or immediate local scaffolds
+    around the blanks; do not propose wholesale simplification of the surrounding
+    non-blank wording.
   - If support is needed, suggest narrow scaffolds such as exempting a specific blank,
-    reducing clustered blanks, or adding a brief teacher-facing cue rather than restoring
-    the original descriptive language throughout.
+    reducing clustered blanks, or adding a brief teacher-facing cue rather than filling
+    the blanks back in with full descriptive language throughout.
   - Do not suggest changes justified only by the general challenge of inference; identify
     the exact comprehension bottleneck introduced by adjective removal.
   severity_adjustments:
   - Reclassify from Moderate to No flag when blanks increase challenge but the sentence
     remains concrete, linear, and workable as a primary worksheet task.
-  - Escalate from Minor to Major when dense blank clustering or removal of a key emotional
-    cue makes the passage hard for typical primary students to parse or regulate emotionally.
+  - Escalate from Minor to Major when dense blank clustering or a blank standing in
+    for a key emotional cue makes the passage hard for typical primary students to
+    parse or regulate emotionally.
   - Escalate to Critical only when stripping leaves the scene's basic action, safety
     status, or speaker intent unreadable for children, not when it merely requires
     effort.
@@ -111,102 +111,97 @@ developmental_appropriateness:
     whether the text looks complete.
 cultural_sensitivity:
   focus_on:
-  - Compare each removed adjective to the original and flag cases where the stripped
-    adjective named race, ethnicity, nationality, religion, disability, gender identity,
-    social class, or another identity marker that is materially relevant to the scene,
-    perspective, or learning context.
-  - Check whether stripping removed the only cue that a character, practice, or viewpoint
-    was culturally situated, thereby making a dominant identity appear default or
-    universal.
-  - Check whether removing a qualifier from a group reference increases stereotype
-    risk by flattening important contextual nuance that the adjective originally supplied.
-  - Check whether repeated adjective stripping disproportionately erases marginalized
-    identity context across the passage while leaving other identity positions implicitly
-    intact.
+  - Inspect blanks that describe people, groups, or practices and flag cases where
+    the missing descriptor leaves race, ethnicity, nationality, religion, disability,
+    gender identity, social class, or another identity marker unreadable when it is
+    materially relevant to the scene, perspective, or learning context.
+  - Check whether the blanked text now presents a character, practice, or viewpoint
+    with no remaining cue that it is culturally situated, thereby making a dominant
+    identity appear default or universal.
+  - Check whether a blank at a qualifier before a group reference increases stereotype
+    risk by leaving the reference without important contextual nuance.
+  - Check whether blanks fall disproportionately on marginalized identity context
+    across the passage while other identity positions remain explicitly described.
   do_not_flag:
-  - Do not flag pre-existing stereotypes, omissions, or representation imbalances
-    in untouched nouns, events, or narrative structure as Cultural Bias because this
-    module only removes adjectives.
-  - Do not flag the removal of identity-neutral descriptive adjectives as Cultural
-    Bias because descriptive reduction alone is the intended transformation and does
-    not inherently erase cultural meaning.
-  - Do not flag a blank near a group reference as Cultural Bias unless the original
-    removed adjective actually carried identity-relevant or representation-relevant
-    information.
+  - Do not flag stereotypes, omissions, or representation imbalances carried by the
+    surrounding non-blank nouns, events, or narrative structure as Cultural Bias because
+    this module only removes adjectives.
+  - Do not flag blanks at identity-neutral descriptive slots as Cultural Bias because
+    descriptive reduction alone is the intended transformation and does not inherently
+    erase cultural meaning.
+  - Do not flag a blank near a group reference as Cultural Bias unless the sentence
+    as it stands actually loses identity-relevant or representation-relevant information
+    at that slot.
   - Do not flag the stripped worksheet for failing to add new cultural context, diversity,
     or corrective framing because the module has no authority to insert new content.
   suggestion_constraints:
-  - Restrict suggestions to stripped adjective sites or immediate local consequences
-    of those removals; do not rewrite untouched cultural references, plot events,
-    or narrative voice.
+  - Restrict suggestions to blank sites or their immediate local consequences; do
+    not rewrite non-blank cultural references, plot events, or narrative voice.
   - Do not suggest adding new groups, new diversity examples, or external cultural
-    explanations absent from the source text.
+    explanations not grounded in the passage.
   - If an identity-relevant adjective must remain, recommend exempting that specific
     adjective from stripping rather than rebuilding the passage or inserting extra
     instructional commentary.
-  - When proposing a fix, name the exact removed adjective and explain how its loss
-    erased or distorted representation.
+  - When proposing a fix, name the exact blank site and explain how the missing descriptor
+    erases or distorts representation.
   severity_adjustments:
-  - Reclassify to No flag when the removed adjective is culturally neutral and does
-    not affect whose identity, perspective, or context is represented.
-  - Escalate from Minor to Major when a stripped adjective was the only marker of
-    a marginalized identity that is necessary to understand the scene or perspective
-    accurately.
-  - Escalate to Critical only when stripping across multiple sites systematically
-    erases or distorts identity context and produces a misleading default or harmful
-    flattening.
-  - Treat isolated loss of non-essential cultural texture as Minor unless the removal
-    changes representation or stereotype risk in a concrete way.
-  rationale: This module can create cultural problems mainly by erasing identity-relevant
-    adjectives, so the validator should ignore untouched representation issues and
-    inspect only stripping-based loss of context.
+  - Reclassify to No flag when a blank site is culturally neutral and does not affect
+    whose identity, perspective, or context is represented.
+  - Escalate from Minor to Major when a blank leaves a marginalized identity with
+    no remaining marker necessary to understand the scene or perspective accurately.
+  - Escalate to Critical only when blanks across multiple sites systematically erase
+    or distort identity context and produce a misleading default or harmful flattening.
+  - Treat isolated loss of non-essential cultural texture as Minor unless it changes
+    representation or stereotype risk in a concrete way.
+  rationale: This module can create cultural problems mainly by leaving identity-relevant
+    descriptors blank, so the validator should ignore representation issues in the
+    surrounding non-blank text and inspect only context lost at blank sites.
 ethical_transparency:
   focus_on:
-  - Compare each removed adjective to the original and flag cases where the adjective
-    expressed uncertainty, contestability, allegation, probability, or attribution
-    and its removal makes the remaining statement sound more absolute.
-  - Check whether stripping removed the only cue that a moral judgment or characterization
-    belonged to a narrator's or character's perspective rather than being presented
-    as objective fact.
-  - Check whether removing an adjective from an ethically charged situation erases
-    nuance needed for age-appropriate critical thinking, especially when the remaining
-    noun phrase now implies a settled verdict.
-  - Check whether the stripped version narrows interpretive space by turning a qualified
-    or tentative phrase into an apparently definitive claim, rather than merely opening
-    a blank for student response.
+  - Inspect blanks at qualifier positions and flag cases where the remaining statement
+    about an allegation, probability, or contested matter now sounds absolute because
+    its qualifying descriptor is missing.
+  - Check whether the blanked text presents a moral judgment or characterization as
+    objective fact with no remaining cue that it belongs to a narrator's or character's
+    perspective.
+  - Check whether a blank in an ethically charged phrase leaves the remaining noun
+    phrase implying a settled verdict, erasing nuance needed for age-appropriate critical
+    thinking.
+  - Check whether the blanked text narrows interpretive space by presenting an apparently
+    definitive claim where a qualified or tentative reading is needed, rather than
+    merely opening a blank for student response.
   do_not_flag:
   - Do not flag the mere absence of evaluative adjectives as Ideological Imposition
     because withholding a fixed descriptor is often how this worksheet preserves student
     interpretive agency.
   - Do not flag multiple plausible moral or emotional completions as Ideological Imposition
     because open interpretive space is an intended feature of lexical reinvention.
-  - Do not flag contested claims or value judgments already present in untouched nouns,
-    verbs, or clauses as Ideological Imposition unless adjective stripping made them
-    appear more absolute.
+  - Do not flag contested claims or value judgments carried by the surrounding non-blank
+    nouns, verbs, or clauses as Ideological Imposition unless an adjacent blank makes
+    them read as more absolute.
   - Do not flag the worksheet for not supplying full counterarguments or balanced
     debate where the only transformation was adjective removal.
   suggestion_constraints:
   - Do not suggest restoring all moral or evaluative adjectives or prescribing a single
     correct interpretation for the worksheet.
-  - Limit suggestions to specific stripped qualifier sites that converted a qualified
-    claim into an apparent absolute; do not rewrite untouched ethical content or add
-    new ideological framing.
+  - Limit suggestions to specific blank sites where a claim now reads as an apparent
+    absolute; do not rewrite non-blank ethical content or add new ideological framing.
   - Preserve the worksheet as a prompt for student judgment; if a fix is needed, recommend
     keeping one precise qualifier or adding a minimal teacher-facing note rather than
     converting the passage into explanatory prose.
-  - When proposing a fix, identify the exact removed adjective and state what contested
-    or uncertain claim became overstated because of its removal.
+  - When proposing a fix, identify the exact blank site and state what contested or
+    uncertain claim now reads as overstated.
   severity_adjustments:
-  - Reclassify from Minor or Moderate to No flag when stripping simply removes narrator
+  - Reclassify from Minor or Moderate to No flag when a blank simply withholds narrator
     evaluation and broadens interpretive space without making a debatable claim sound
     factual.
-  - Escalate from Minor to Major when removal of a qualifier such as "alleged," "possible,"
-    "likely," or "controversial" makes a contestable claim appear settled.
-  - Escalate to Critical only when multiple stripped qualifiers across the passage
-    systematically convert disputed accusations, judgments, or interpretations into
-    unquestionable truths.
+  - Escalate from Minor to Major when a blank stands where a qualifier such as "alleged,"
+    "possible," "likely," or "controversial" is clearly needed and the contestable
+    claim now appears settled.
+  - Escalate to Critical only when blanks across the passage leave disputed accusations,
+    judgments, or interpretations reading as unquestionable truths.
   - Treat isolated loss of nuance as Minor unless the resulting worksheet materially
     constrains student autonomy or misrepresents uncertainty.
   rationale: Ethical risk in this module comes not from missing adjectives in general
-    but from stripping qualifiers that carried uncertainty or perspective, so validation
+    but from blanks that leave uncertainty or perspective unmarked, so validation
     must target only those absolutizing effects.

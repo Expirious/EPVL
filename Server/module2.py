@@ -179,42 +179,116 @@ Output: "The _____ man walked down the _____ street."
     
     async def _identify_removed_adjectives(self, original: str, stripped: str) -> List[str]:
         """
-        Identify which adjectives were removed by comparing original and stripped text.
+        Identify which adjectives were removed by aligning the original and
+        stripped texts token by token. Every removal site in the stripped text
+        is marked with "_____" (exactly five underscores), so the original
+        token(s) standing at each gap are recoverable deterministically —
+        no LLM call needed. Falls back to a word-difference of the two texts
+        if the token sequences cannot be aligned; never raises.
         """
-        
-        identification_prompt = f"""
-Compare the original and stripped texts and list the adjectives that were removed.
-
-## ORIGINAL TEXT
-{original}
-
-## STRIPPED TEXT
-{stripped}
-
-## TASK
-Output a JSON object with a single key "adjectives" containing an array of the removed adjectives.
-
-Example output format:
-{{"adjectives": ["barren", "long", "brown", "wide-chapp'd"]}}
-
-Output ONLY the JSON object.
-"""
-        
-        response = await self.client.chat.completions.create(
-            model="gpt-5.4",
-            messages=[
-                {"role": "user", "content": identification_prompt}
-            ],
-            temperature=0.1,
-            response_format={"type": "json_object"},
-            seed=42
-        )
-        
         try:
-            result = json.loads(response.choices[0].message.content or "{}")
-            return result.get('adjectives', [])
-        except:
-            return []
+            return self._align_removed_adjectives(original, stripped)
+        except Exception:
+            try:
+                return self._fallback_removed_adjectives(original, stripped)
+            except Exception:
+                return []
+
+    @staticmethod
+    def _clean_token(token: str) -> str:
+        """Strip edge punctuation, preserving internal hyphens/apostrophes."""
+        return token.strip(".,;:!?\"'()[]{}<>«»“”‘’…—–-*")
+
+    def _align_removed_adjectives(self, original: str, stripped: str) -> List[str]:
+        """
+        Align the original and stripped token sequences exactly. Each "_____"
+        marker must absorb AT LEAST ONE original token (a blank always stands
+        for a removed word), and the choice of how many is validated against
+        the entire remaining alignment via backtracking — so a gap followed by
+        the *same word* that was removed ("a _____, cold night" stripped from
+        "a cold, cold night") resolves correctly instead of letting the anchor
+        swallow the removed occurrence. Repeated adjectives are inherently
+        safe: mapping is positional, never by word identity.
+        Raises ValueError when no consistent alignment exists.
+        """
+        gap = "_____"
+        orig_tokens = original.split()
+        strip_tokens = stripped.split()
+        n, m = len(orig_tokens), len(strip_tokens)
+        clean = self._clean_token
+
+        orig_clean = [clean(t).lower() for t in orig_tokens]
+        strip_clean = [clean(t).lower() for t in strip_tokens]
+        is_gap = [gap in t for t in strip_tokens]
+
+        # Bottom-up feasibility: feasible[j][i] == True iff strip_tokens[j:]
+        # can align against orig_tokens[i:]. Iterative (no recursion) so long
+        # passages can't hit Python's recursion limit. Non-gap rows are O(n);
+        # gap rows scan ahead but there are only as many as removed adjectives.
+        feasible = [bytearray(n + 1) for _ in range(m + 1)]
+        feasible[m][n] = 1
+        for j in range(m - 1, -1, -1):
+            nxt = feasible[j + 1]
+            cur = feasible[j]
+            if is_gap[j]:
+                # Gap absorbs >= 1 original token: feasible if ANY nxt[i+count].
+                # Suffix-OR makes this O(n) per gap row.
+                any_ahead = 0
+                for i in range(n - 1, -1, -1):
+                    any_ahead = any_ahead or nxt[i + 1]
+                    cur[i] = 1 if any_ahead else 0
+            else:
+                for i in range(n):
+                    if strip_clean[j] == orig_clean[i] and nxt[i + 1]:
+                        cur[i] = 1
+
+        if not feasible[0][0]:
+            raise ValueError("original and stripped token sequences cannot be aligned")
+
+        # Forward reconstruction: at each gap take the FEWEST tokens that keep
+        # the remainder feasible (an adjective removal is typically one word;
+        # multi-word only when nothing shorter aligns).
+        removed: List[str] = []
+        i = 0
+        for j in range(m):
+            if not is_gap[j]:
+                i += 1
+                continue
+            count = next(
+                c for c in range(1, n - i + 1) if feasible[j + 1][i + c]
+            )
+            words = [clean(orig_tokens[i + c]) for c in range(count)]
+            words = [w for w in words if w]
+            if not words:
+                raise ValueError(f"gap at stripped position {j} maps only to punctuation")
+            # One marker absorbing several words = one multi-word removal.
+            removed.append(" ".join(words))
+            i += count
+        return removed
+
+    def _fallback_removed_adjectives(self, original: str, stripped: str) -> List[str]:
+        """
+        Conservative fallback when token alignment fails: multiset difference
+        of cleaned words (original counts minus stripped counts), emitted in
+        original reading order. Counting — not a set — so an adjective that
+        was stripped in one place but kept in another is still reported.
+        """
+        from collections import Counter
+        strip_counts = Counter(
+            self._clean_token(tok).lower() for tok in stripped.split()
+            if self._clean_token(tok)
+        )
+        removed: List[str] = []
+        for tok in original.split():
+            word = self._clean_token(tok)
+            key = word.lower()
+            if not word:
+                continue
+            if strip_counts.get(key, 0) > 0:
+                strip_counts[key] -= 1
+            else:
+                removed.append(word)
+        return removed
     
     async def generate_reinvention_suggestions(
         self,
@@ -230,39 +304,43 @@ Output ONLY the JSON object.
             stripped_text: Text with adjectives removed
             original_text: Original text (for context)
             age: Target age
-            num_suggestions: Number of alternative suggestions per gap (always 6: 2 appropriate, 2 mismatched, 2 subtle mismatch)
+            num_suggestions: Number of alternative suggestions per gap
+                (default 6 → 2 appropriate, 2 mismatched, 2 subtle mismatch;
+                other values split evenly with any remainder going to appropriate)
 
         Returns:
             Dictionary with suggestions and pedagogical guidance
         """
 
         print(f"\n{'='*70}")
-        print(f"GENERATING REINVENTION SUGGESTIONS (6 per adjective)")
+        print(f"GENERATING REINVENTION SUGGESTIONS ({num_suggestions} per adjective)")
         print(f"{'='*70}\n")
 
         framework = self._get_pedagogical_framework(age)
 
+        # Category split: 2/2/2 for the default 6; otherwise an even split
+        # with any remainder going to "appropriate".
+        base, remainder = divmod(num_suggestions, 3)
+        n_appropriate = base + remainder
+        n_mismatched = base
+        n_subtle = base
+
+        # Static instructions first, varying passage texts last — keeps the
+        # long shared prefix cacheable across calls (prompt caching).
         suggestion_prompt = f"""
 You are a literary educator creating an adjective reinvention exercise for {age}-year-old learners.
 
-## CONTEXT
-**Original Text** (for context only):
-{original_text}
-
-**Stripped Text** (what students see):
-{stripped_text}
-
 ## YOUR TASK
-For each location where an adjective was removed, suggest EXACTLY 6 alternatives organized into THREE categories:
+For each location where an adjective was removed, suggest EXACTLY {num_suggestions} alternatives organized into THREE categories:
 
-### Category Distribution (6 suggestions total):
-1. **Contextually Appropriate** (2 options): Words that fit naturally and enhance the narrative
+### Category Distribution ({num_suggestions} suggestions total):
+1. **Contextually Appropriate** ({n_appropriate} options): Words that fit naturally and enhance the narrative
    - Examples: "safe ground" ✓, "dry ground" ✓
 
-2. **Contextually Mismatched** (2 options): Words that clearly don't fit semantically or emotionally
+2. **Contextually Mismatched** ({n_mismatched} options): Words that clearly don't fit semantically or emotionally
    - Examples: "scary ground" ⚠️ (shifts emotional tone inappropriately), "happy ground" ⚠️ (semantically odd)
 
-3. **Subtle Mismatch** (2 options): Words that LOOK appropriate at first glance but have contextual issues
+3. **Subtle Mismatch** ({n_subtle} options): Words that LOOK appropriate at first glance but have contextual issues
    - Examples: Words that change the character's personality, introduce an unintended connotation, or slightly distort the scene
    - These should be harder to detect than obvious mismatches
 
@@ -281,40 +359,10 @@ For each location where an adjective was removed, suggest EXACTLY 6 alternatives
       "original_adjective": "<the original word>",
       "suggestions": [
         {{
-          "word": "<contextually appropriate option 1>",
-          "category": "appropriate",
-          "rationale": "<why this fits the narrative>",
-          "tone_shift": "<how this enhances meaning>"
-        }},
-        {{
-          "word": "<contextually appropriate option 2>",
-          "category": "appropriate",
-          "rationale": "<why this fits the narrative>",
-          "tone_shift": "<how this enhances meaning>"
-        }},
-        {{
-          "word": "<contextually mismatched option 1>",
-          "category": "mismatched",
-          "rationale": "<why this doesn't fit (be specific: semantic, emotional, or tonal clash)>",
-          "tone_shift": "<how this distorts meaning>"
-        }},
-        {{
-          "word": "<contextually mismatched option 2>",
-          "category": "mismatched",
-          "rationale": "<why this doesn't fit (be specific: semantic, emotional, or tonal clash)>",
-          "tone_shift": "<how this distorts meaning>"
-        }},
-        {{
-          "word": "<subtle mismatch option 1>",
-          "category": "subtle_mismatch",
-          "rationale": "<why this appears ok but has hidden issues (connotation, character inconsistency, etc.)>",
-          "tone_shift": "<how this subtly changes the narrative>"
-        }},
-        {{
-          "word": "<subtle mismatch option 2>",
-          "category": "subtle_mismatch",
-          "rationale": "<why this appears ok but has different hidden issues>",
-          "tone_shift": "<how this subtly changes the narrative in another way>"
+          "word": "<suggested adjective>",
+          "category": "<appropriate | mismatched | subtle_mismatch>",
+          "rationale": "<why this fits, or why it doesn't (be specific: semantic, emotional, or tonal clash; for subtle mismatches, why it appears ok but has hidden issues such as connotation or character inconsistency)>",
+          "tone_shift": "<how this choice enhances, distorts, or subtly changes the meaning>"
         }}
       ],
       "pedagogical_note": "<what students learn by comparing appropriate vs. mismatched vs. subtle mismatch choices>"
@@ -323,14 +371,24 @@ For each location where an adjective was removed, suggest EXACTLY 6 alternatives
   "classroom_guidance": "<teaching tips emphasizing the importance of word choice and contextual fit>"
 }}
 
+Each "suggestions" array must contain EXACTLY {num_suggestions} entries, ordered:
+{n_appropriate} × "appropriate", then {n_mismatched} × "mismatched", then {n_subtle} × "subtle_mismatch".
+
 ## IMPORTANT RULES
-- Order suggestions as: appropriate (2), mismatched (2), subtle_mismatch (2)
+- Order suggestions as: appropriate ({n_appropriate}), mismatched ({n_mismatched}), subtle_mismatch ({n_subtle})
 - Make mismatches CLEARLY wrong (not just different interpretations)
 - Make subtle mismatches look plausible but have contextual problems that require careful reading to detect
 - All words must be age-appropriate for {age}-year-olds
 - Use specific rationales that explain WHY something fits or doesn't fit
 
 Output ONLY valid JSON.
+
+## CONTEXT
+**Original Text** (for context only):
+{original_text}
+
+**Stripped Text** (what students see):
+{stripped_text}
 """
         
         print("🔄 Generating reinvention suggestions...")
@@ -375,11 +433,13 @@ Output ONLY valid JSON.
         print(f"VALIDATING STUDENT REINVENTIONS")
         print(f"{'='*70}\n")
         
-        # Reconstruct text with student's adjectives
+        # Reconstruct text with student's adjectives by filling the "_____"
+        # gap markers (never by rewriting the location phrase itself).
         reconstructed_text = stripped_text
         for location, adjective in student_reinventions.items():
-            # Simple reconstruction (in practice, would need more sophisticated matching)
-            reconstructed_text = reconstructed_text.replace(location, f"{adjective} {location}")
+            reconstructed_text = self._insert_adjective_at_location(
+                reconstructed_text, location, adjective
+            )
         
         print(f"📝 Reconstructed text with student adjectives:")
         print(f"   {len(student_reinventions)} adjectives reinserted\n")
@@ -398,7 +458,60 @@ Output ONLY valid JSON.
             'student_reinventions': student_reinventions,
             'validation': validation_results
         }
-    
+
+    def _insert_adjective_at_location(self, text: str, location: str, adjective: str) -> str:
+        """
+        Substitute a student's adjective into the text at the gap belonging
+        to `location` (a context phrase such as "the _____ road" or "road").
+
+        Order of preference:
+          1. A "_____" marker inside the located context phrase.
+          2. The "_____" marker nearest to the located context phrase.
+          3. No marker: insert immediately before the head noun of the
+             location phrase (conservatively, its last word) — filling a
+             marker that directly precedes it if one exists, and never
+             double-inserting an adjective that is already there.
+        """
+        gap = "_____"
+        adjective = (adjective or "").strip()
+        loc = (location or "").strip()
+        if not adjective:
+            return text
+
+        idx = text.find(loc) if loc else -1
+
+        # 1. Marker inside the location context: fill it in place.
+        if idx != -1 and gap in loc:
+            filled = loc.replace(gap, adjective, 1)
+            return text[:idx] + filled + text[idx + len(loc):]
+
+        # 2. Marker nearest to the located context.
+        if idx != -1:
+            before = text.rfind(gap, 0, idx)
+            after = text.find(gap, idx + len(loc))
+            candidates = [pos for pos in (before, after) if pos != -1]
+            if candidates:
+                pos = min(candidates, key=lambda p: abs(p - idx))
+                return text[:pos] + adjective + text[pos + len(gap):]
+
+        # 3. No marker near the context: insert before the head noun
+        #    (last word of the location phrase).
+        head = self._clean_token(loc.split()[-1]) if loc else ""
+        if head:
+            match = re.search(r"\b" + re.escape(head) + r"\b", text)
+            if match:
+                prefix = text[:match.start()]
+                trimmed = prefix.rstrip()
+                if trimmed.endswith(gap):
+                    # A marker directly precedes the head noun: fill it.
+                    gap_pos = len(trimmed) - len(gap)
+                    return text[:gap_pos] + adjective + text[gap_pos + len(gap):]
+                if trimmed.lower().endswith(adjective.lower()):
+                    # Adjective already present — never double-insert.
+                    return text
+                return prefix + adjective + " " + text[match.start():]
+        return text
+
     async def generate_complete_activity(
         self,
         text: str,
@@ -414,7 +527,7 @@ Output ONLY valid JSON.
 
         Args:
             validation_strategy:
-                - "batch": Validate all suggestions in one comprehensive text (FAST)
+                - "batch": One EPVL run over the stripped base text (FAST)
                 - "individual": Validate each suggestion separately (THOROUGH but SLOW)
                 - "none": Skip validation entirely (FASTEST)
             generate_activity_report:
@@ -568,51 +681,42 @@ Output ONLY valid JSON.
         epvl_validator
     ) -> Dict:
         """
-        EFFICIENT: Validate all suggestions in one comprehensive text.
-        
-        Creates a synthetic text containing ALL suggested adjectives,
-        then runs ONE EPVL validation to check for cultural/ethical issues.
-        
+        EFFICIENT: One EPVL run over the stripped base text.
+
+        The thesis spec mandates that EPVL audits the stripped worksheet —
+        the same document the validation panel displays and anchors flag
+        spans to — so the batch strategy validates stripped_text against
+        the original passage in a single run, then maps any flagged
+        segments back onto the suggested words.
+
         This is 10-20x faster than individual validation.
         """
-        
+
         print(f"\n{'='*70}")
         print(f"BATCH VALIDATING SUGGESTIONS (Efficient Method)")
         print(f"{'='*70}\n")
-        
-        # Build a comprehensive test text with ALL suggestions
-        all_suggestions_text = "# Adjective Suggestion Validation Test\n\n"
-        all_suggestions_text += "Below are suggested adjectives for a literary text adaptation activity.\n\n"
-        
+
         suggestions_list = []
         for opp in suggestions.get('reinvention_opportunities', []):
             location = opp.get('location', '')
             original = opp.get('original_adjective', 'unknown')
-            
-            all_suggestions_text += f"Context: {location}\n"
-            all_suggestions_text += f"Original adjective: {original}\n"
-            all_suggestions_text += "Suggested alternatives:\n"
-            
+
             for sug in opp.get('suggestions', []):
-                word = sug['word']
-                all_suggestions_text += f"- {word} {location}\n"
                 suggestions_list.append({
-                    'word': word,
+                    'word': sug['word'],
                     'location': location,
                     'original': original
                 })
-            
-            all_suggestions_text += "\n"
-        
-        print(f"📝 Validating {len(suggestions_list)} suggestions in one batch...")
+
+        print(f"📝 Validating the stripped base text once for {len(suggestions_list)} suggestions...")
         print(f"   (1 EPVL run instead of {len(suggestions_list)} individual runs)\n")
-        
-        # Run ONE validation on the comprehensive text
-        # Use stripped text as original for language detection
-        # Focus on cultural sensitivity and ethical transparency
+
+        # Run ONE validation on the stripped worksheet the educator reviews.
+        # The panel displays stripped_text and anchors flag spans to it, so
+        # that is the document EPVL must audit (not a synthetic word list).
         validation = await epvl_validator.validate_all_dimensions(
             age=age,
-            transformed_content=all_suggestions_text,
+            transformed_content=strip_result['stripped_text'],
             original_content=strip_result['original_text'],
             max_passes=3,
             module_name="module_2_reinvention"
@@ -774,8 +878,18 @@ Output ONLY valid JSON.
     ) -> str:
         """
         Generate a teacher-facing activity guide.
+
+        Input is kept lean: the stripped text plus the first 3 reinvention
+        opportunities suffice — the full original text is NOT sent; the
+        source passage is referenced by its first line only.
         """
-        
+
+        original_text = strip_result.get('original_text', '') or ''
+        source_reference = next(
+            (line.strip() for line in original_text.strip().splitlines() if line.strip()),
+            ''
+        )[:120]
+
         synthesis_prompt = f"""
 You are creating a teacher's guide for an adjective reinvention activity.
 
@@ -785,14 +899,13 @@ You are creating a teacher's guide for an adjective reinvention activity.
 **Removed Adjectives**: {strip_result['metadata']['estimated_adjectives_removed']}
 **Reinvention Opportunities**: {len(suggestions.get('reinvention_opportunities', []))}
 
-**Original Text**:
-{strip_result['original_text']}
+**Source Passage** (refer to it by this opening line): {source_reference}
 
 **Stripped Text** (what students see):
 {strip_result['stripped_text']}
 
-**Suggested Reinventions**:
-{json.dumps(suggestions.get('reinvention_opportunities', [])[:3], indent=2)}  # First 3 for brevity
+**Suggested Reinventions** (first 3):
+{json.dumps(suggestions.get('reinvention_opportunities', [])[:3], indent=2)}
 
 ## YOUR TASK
 Create a comprehensive teacher's guide that includes:

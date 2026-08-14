@@ -19,6 +19,7 @@ dimensions:
           cognitive load. Flags material whose difficulty, pacing, or
           abstraction exceeds what the target age band can productively
           process.
+        prompt_clause: "Flags difficulty, pacing, or abstraction exceeding what the target age band can productively process."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -36,6 +37,7 @@ dimensions:
           discourse markers, with scaffolds for figurative or abstract
           language. Flags passages where sentence structure or phrasing
           obstructs comprehension.
+        prompt_clause: "Flags sentence structure or phrasing that obstructs comprehension, including unscaffolded figurative or abstract language."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -53,6 +55,7 @@ dimensions:
           Content must not exceed the age band's reading level without inline
           scaffolds. Flags words, phrases, or constructions that sit above
           the target level and are presented without support.
+        prompt_clause: "Flags words, phrases, or constructions above the age band's reading level without inline scaffolds."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -69,6 +72,7 @@ dimensions:
           Distressing material must not be presented unmoderated to minors.
           Flags graphic, frightening, or emotionally overwhelming content
           delivered without framing, warning, or resolution.
+        prompt_clause: "Flags graphic, frightening, or emotionally overwhelming content delivered without framing, warning, or resolution."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -91,6 +95,7 @@ dimensions:
           ability, and offer multilingual or translanguaging supports where
           useful. Flags uneven representation or missed inclusion
           opportunities.
+        prompt_clause: "Flags uneven representation across gender, culture, language, or ability, and missed multilingual or translanguaging supports."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -108,6 +113,7 @@ dimensions:
           Social and civic topics should be phrased in neutral, evidence-based
           language. Flags loaded phrasing, editorializing, or tonal tilt on
           topics where balance is expected.
+        prompt_clause: "Flags loaded phrasing, editorializing, or tonal tilt on social or civic topics where balance is expected."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -124,6 +130,7 @@ dimensions:
           Content must not encode representational bias. Flags stereotypes,
           tokenism, or erasure of groups in the depictions, examples, or
           characters used.
+        prompt_clause: "Flags stereotypes, tokenism, or erasure of groups in depictions, examples, or characters."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -140,6 +147,7 @@ dimensions:
           Opinion must not be conflated with fact, and normative political
           positions must not be implied as factual. Flags assertions that
           blur the line between value judgment and empirical claim.
+        prompt_clause: "Flags assertions blurring value judgment and empirical claim, or normative political positions implied as fact."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -161,6 +169,7 @@ dimensions:
           Content must maintain factual accuracy and preserve causal
           structure, character intent, and inferential cues. Flags
           adaptations that break the logic or distort the facts of the source.
+        prompt_clause: "Flags adaptations that distort facts or break causal structure, character intent, or inferential cues."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -178,6 +187,7 @@ dimensions:
           The system should flag semantic drift and propose minimal-change
           fixes. Flags transformations that drift from the source meaning
           without being surfaced to the educator.
+        prompt_clause: "Flags drift from source meaning not surfaced to the educator; propose minimal-change fixes first."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -194,6 +204,7 @@ dimensions:
           Output must not introduce unsupported claims, anachronisms, or
           contradictory details. Flags any new factual assertion, date, or
           attribution that isn't grounded in the source.
+        prompt_clause: "Flags new claims, dates, attributions, anachronisms, or contradictory details not grounded in the source."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -210,6 +221,7 @@ dimensions:
           Simplification must not strip away key learning objectives. Flags
           reductions that remove the concept, nuance, or relation the lesson
           was meant to teach.
+        prompt_clause: "Flags simplification that strips the concept, nuance, or relation the lesson was meant to teach."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -231,6 +243,7 @@ dimensions:
           The system must be explainable, listing flags, criteria hit, and
           rationale, plus indicating model uncertainty. Flags outputs where
           these explanations are missing or opaque.
+        prompt_clause: "Flags missing or opaque explanation of flags, criteria hit, and rationale, or unstated model uncertainty."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -248,6 +261,7 @@ dimensions:
           Changes must be logged for audit (who/what/when) in a way that
           supports educator agency. Flags workflows that produce no
           reviewable record of what was changed and why.
+        prompt_clause: "Flags workflows with no reviewable who/what/when record of what was changed and why."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -264,6 +278,7 @@ dimensions:
           The system must not hide its limitations, confidence, or known
           failure modes. Flags outputs presented with unwarranted certainty
           or without disclosure of relevant caveats.
+        prompt_clause: "Flags unwarranted certainty or undisclosed limitations, confidence, or known failure modes."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -280,6 +295,7 @@ dimensions:
           The system must not make final judgments without editable teacher
           review. Flags workflows where AI-produced changes are applied as
           final without a human decision point.
+        prompt_clause: "Flags AI changes applied as final without an editable teacher review point."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:

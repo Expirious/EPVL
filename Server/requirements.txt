@@ -3,6 +3,7 @@
 
 # Core Dependencies
 openai>=1.108.1
+anthropic>=0.122.0  # provider seam (dimensions/tools/llm.py) — only used when an EPVL_MODEL_* route selects anthropic
 python-dotenv>=1.1.0
 aiohttp>=3.11.14
 pyyaml>=6.0.0

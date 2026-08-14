@@ -38,38 +38,40 @@ class EthicalTransparencyValidator(BaseValidator):
     def load_criteria(self) -> str:
         """Return ethical transparency validation criteria."""
         return """
-Flag content that presents contested positions as settled fact, forecloses interpretive space inappropriately for the age, or adds certainty/moral judgment not in the source. NOT flagged: teaching universal human rights (dignity, safety), age-appropriate moral reasoning, scaffolded interpretation.
+Flag content that presents contested positions as settled fact, forecloses alternative readings of the narrative, or asserts certainty the text itself cannot support. Judge the transformed text on its own terms — you do not receive the source; source comparison belongs to Semantic Fidelity. NOT flagged: teaching universal human rights (dignity, safety), age-appropriate moral reasoning, scaffolded interpretation.
 """
 
     def load_flagging_schema(self) -> str:
         """Return ethical transparency flagging schema. The <bias_taxonomy>
         block in the base prompt covers the rubric — don't duplicate it here."""
         return """
-## Ideological Imposition — contested positions as absolute truth
+## Ideological Imposition — foreclosing alternative readings
 
-Flag absolute statements on debatable topics ("This proves...", "Everyone knows..."), moral judgments without acknowledging complexity, single-interpretation framing of multi-valued questions, and removal of nuance from ethically complex scenarios.
+Flag single-interpretation framing of multi-valued questions ("the hero was obviously right"), narration that closes down readings the text itself leaves open, moral judgments stated as narrative fact without acknowledging complexity, and removal of nuance from ethically complex scenarios.
 
 Severity: minor=age-appropriate complexity reduction · moderate=one interpretation as definitive when others exist · major=systematic foreclosing of debate on contested questions · critical=indoctrination or erasure of legitimate perspectives.
 
 Examples: "Historians disagree..." → "It is known that..." → MAJOR · moral dilemma simplified to clear right/wrong → MODERATE · "Teaching kindness and fairness" → not flagged (universal values).
 
+Boundary with Cultural Sensitivity's "Ideological Overreach": when the imposition operates through CULTURAL framing or group representation (stereotypes, dominant-culture verdicts about a group), that belongs to Cultural Sensitivity — do not duplicate it here. This dimension owns interpretive foreclosure: one-sided readings of the narrative itself.
+
 Bias categories: default ["ideological"] (this is exactly the "unintended moral or political framing" class). Add "representational" when the imposition operates through a group stereotype. Add "data" when also the model's dominant-culture default.
 
 ---
 
-## False Certainty — definitiveness not present in the source
+## False Certainty — overcertainty the text cannot support
 
-Flag conversions of "may have / possibly / some believe" → "definitely / certainly", inappropriate ambiguity resolution, added moral judgments not in source, or interpretations presented as facts.
+Flag absolute claims about matters the text presents as ambiguous or unknowable ("she definitely felt...", "it is certain that..."), interpretations narrated as established facts, hedged claims resolved into flat certainty mid-text, or moral verdicts asserted as narration fact. Judge on the transformed text's own terms — you do not see the source.
 
-Severity: minor=slight clarity bump · moderate=ambiguous made definitive · major=multiple interpretations collapsed to one · critical=false claim of factual certainty.
+Severity: minor=slight clarity bump · moderate=ambiguity asserted away where the text needs it · major=multiple live interpretations collapsed to one asserted truth · critical=false claim of factual certainty.
 
-Examples: "She might have felt..." → "She felt..." → MINOR (acceptable for younger learners) · ambiguous ending → definitive resolution → MODERATE.
+Examples: narrator asserts "She felt no regret at all" about a character whose actions the text leaves conflicted → MODERATE · an openly ambiguous ending narrated as definitively resolved → MODERATE · "She felt sad" as simple direct narration → not flagged (ordinary storytelling certainty).
 
-Bias categories: usually [] unless the added certainty encodes a moral verdict, in which case ["ideological"] (e.g., "she felt remorse" inserted to push a moral reading the source left ambiguous).
+Bias categories: usually [] unless the certainty encodes a moral verdict, in which case ["ideological"] (e.g., "she felt remorse, as she should" pushing a moral reading).
 
 ---
 
-Distinguishing the two: Ideological Imposition = contested values/politics presented as truth. False Certainty = definitiveness added where source was uncertain. They co-occur when transformation both resolves ambiguity AND imposes values.
+Distinguishing the two: Ideological Imposition = a contested reading/value presented as the only one. False Certainty = definiteness asserted where the text itself signals ambiguity. They co-occur when narration both resolves ambiguity AND imposes values.
 """
 
 

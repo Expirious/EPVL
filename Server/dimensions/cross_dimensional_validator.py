@@ -28,6 +28,7 @@ from .semantic_fidelity import (
     multipass_validation as semantic_validation,
     aggregate_validations as semantic_aggregate
 )
+from .tools import llm
 from .tools.language_detection import detect_language
 from .tools.policy_loader import parse_policies_directory
 from .tools.segmenter import segment_text, recalculate_flag_spans
@@ -122,17 +123,71 @@ def _strip_audit_fields(validation_results: Dict[str, Any]) -> Dict[str, Any]:
                 new_c["flags"] = [_slim_flag(f) for f in c["flags"]]
             fbd = c.get("flags_by_dimension")
             if isinstance(fbd, dict):
+                # NOTE: flags_by_dimension values are SINGLE flag dicts
+                # ({dimension: flag}, built in validate_all_dimensions), not
+                # lists. A list-only isinstance check here silently left the
+                # full per-flag audit blobs (~6.5k tokens per flag) in the
+                # synthesis prompt — the single largest leak in the pipeline.
+                # Handle both shapes defensively.
                 new_fbd: Dict[str, Any] = {}
                 for dim_name, flag_list in fbd.items():
                     if isinstance(flag_list, list):
                         new_fbd[dim_name] = [_slim_flag(f) for f in flag_list]
+                    elif isinstance(flag_list, dict):
+                        new_fbd[dim_name] = _slim_flag(flag_list)
                     else:
                         new_fbd[dim_name] = flag_list
                 new_c["flags_by_dimension"] = new_fbd
+            if isinstance(c.get("epvl_analysis"), dict):
+                new_c["epvl_analysis"] = _slim_flag(c["epvl_analysis"])
             new_conflicts.append(new_c)
         out["conflicts"] = new_conflicts
 
     return out
+
+
+_SEVERITY_EMOJI = {
+    'critical': '⚫', 'major': '🔴', 'moderate': '🟠', 'minor': '🟡', 'none': '🟢'
+}
+
+
+def _render_policy_alignment_markdown(policy_sources: Dict[str, Any]) -> str:
+    """Deterministically render the "Alignment with International Standards"
+    report section from extract_policy_sources() output.
+
+    Replaces the LLM-authored section 6 of the synthesis report: the content
+    is pure formatting of already-computed counts, so rendering it in Python
+    is exact (no LLM tallying errors) and saves ~1.5-1.8k output tokens per
+    run on the synthesis call.
+    """
+    if not policy_sources:
+        return ""
+    lines = ["## Alignment with International Standards", ""]
+    # Stable order: most-flagged frameworks first, "default" last.
+    ordered = sorted(
+        policy_sources.items(),
+        key=lambda kv: (kv[0] == 'default', -kv[1].get('total_flags', 0), kv[0]),
+    )
+    for source, stats in ordered:
+        total = stats.get('total_flags', 0)
+        if total == 0:
+            continue
+        by_sev = stats.get('flags_by_severity', {}) or {}
+        sev_parts = [
+            f"{_SEVERITY_EMOJI[s]} {by_sev[s]} {s}"
+            for s in ('critical', 'major', 'moderate', 'minor')
+            if by_sev.get(s)
+        ]
+        lines.append(f"### {stats.get('full_name', source)}")
+        lines.append(f"- **Flags raised**: {total}" + (f" ({', '.join(sev_parts)})" if sev_parts else ""))
+        rules = stats.get('rules_cited') or []
+        if rules:
+            lines.append(f"- **Rules cited**: {', '.join(rules)}")
+        lines.append("")
+    if len(lines) <= 2:
+        return ""
+    lines.append("*Flag counts per framework are computed directly from the validation results. The educator remains the final arbiter of every flag.*")
+    return "\n".join(lines)
 
 
 # ========================================
@@ -388,53 +443,6 @@ def group_overlapping_flags(all_flags: List[Dict]) -> List[List[Dict]]:
     return clusters
 
 
-def find_overlapping_flag_pairs(all_flags: List[Dict]) -> List[Dict]:
-    """
-    DEPRECATED: Use group_overlapping_flags() for multi-dimensional conflict detection.
-
-    Find all pairs of flags from different dimensions that have overlapping spans.
-    Returns a list of flag pair dictionaries.
-
-    This function is kept for backward compatibility but generates redundant conflicts
-    when 3+ dimensions flag the same span.
-    """
-    overlapping_pairs = []
-
-    for i, flag1 in enumerate(all_flags):
-        for flag2 in all_flags[i+1:]:
-            # Only consider pairs from DIFFERENT dimensions
-            if flag1['dimension'] == flag2['dimension']:
-                continue
-
-            # Check if spans are valid
-            if flag1['span_start'] is None or flag1['span_end'] is None or \
-               flag2['span_start'] is None or flag2['span_end'] is None:
-                continue
-
-            # Check for overlap
-            if spans_overlap(flag1['span_start'], flag1['span_end'],
-                           flag2['span_start'], flag2['span_end']):
-
-                # Determine overlap type
-                if flag1['span_start'] == flag2['span_start'] and flag1['span_end'] == flag2['span_end']:
-                    overlap_type = 'exact'
-                elif (flag1['span_start'] <= flag2['span_start'] and flag1['span_end'] >= flag2['span_end']) or \
-                     (flag2['span_start'] <= flag1['span_start'] and flag2['span_end'] >= flag1['span_end']):
-                    overlap_type = 'nested'
-                else:
-                    overlap_type = 'partial'
-
-                overlapping_pairs.append({
-                    'flag1': flag1,
-                    'flag2': flag2,
-                    'overlap_type': overlap_type,
-                    'overlap_start': max(flag1['span_start'], flag2['span_start']),
-                    'overlap_end': min(flag1['span_end'], flag2['span_end'])
-                })
-
-    return overlapping_pairs
-
-
 class CrossDimensionalValidator:
     """
     Orchestrates validation across all four EPVL dimensions:
@@ -449,8 +457,9 @@ class CrossDimensionalValidator:
         self.client = AsyncOpenAI(api_key=api_key)
 
     async def close(self):
-        """Close the async client properly"""
+        """Close the async client(s) properly"""
         await self.client.close()
+        await llm.aclose()
 
     async def validate_all_dimensions(
         self,
@@ -580,7 +589,12 @@ class CrossDimensionalValidator:
                 'age': age,
                 'language': language,
                 'validation_passes': max_passes,
-                'policy_metadata': policy_metadata
+                'policy_metadata': policy_metadata,
+                # Stashed so downstream calls that only receive the results
+                # dict (e.g. generate_cross_dimensional_synthesis, possibly
+                # in a separate service request) can reload the module's
+                # calibration briefs from cache — invariant 5.
+                'module_name': module_name
             },
             'dimensions': {}
         }
@@ -801,9 +815,13 @@ class CrossDimensionalValidator:
             'progress': {'current': 0, 'total': len(conflict_clusters)},
         })
         print("🤖 Generating EPVL analysis for each conflict cluster (concurrent)...")
-        consolidated_calibration = "\n\n---\n\n".join(dimension_briefs.values()) if dimension_briefs else ""
+        # Pass the per-dimension briefs dict — analyze_conflict_cluster selects
+        # only the briefs for dimensions actually present in each cluster
+        # (briefs for absent dimensions were ~1.5-2k tokens of pure distractor
+        # per cluster call). Invariant 5 holds: the cluster's own dimensions'
+        # briefs always ride along.
         analysis_tasks = [
-            self.analyze_conflict_cluster(cluster, transformed_content, consolidated_calibration)
+            self.analyze_conflict_cluster(cluster, transformed_content, dimension_briefs)
             for cluster in conflict_clusters
         ]
         all_epvl_analyses = await asyncio.gather(*analysis_tasks)
@@ -820,20 +838,30 @@ class CrossDimensionalValidator:
                 epvl_analysis['description'] = f"Conflict between {dim_display} at this text span. The suggestions compete and cannot all be fully applied."
 
             if not epvl_analysis.get('precedence'):
-                # Default to highest-severity flag's dimension
+                # Default recommendation: the highest-severity flag's dimension.
+                # This is a recommendation for the educator to weigh, not an
+                # automatic prioritization — the paper (§2.2) requires the
+                # trade-off report to leave the decision with the educator.
                 severity_order = {'critical': 0, 'major': 1, 'moderate': 2, 'minor': 3, 'none': 4}
                 sorted_flags = sorted(cluster, key=lambda f: severity_order.get(f.get('severity', 'moderate').lower(), 2))
                 epvl_analysis['precedence'] = sorted_flags[0]['dimension']
                 if not epvl_analysis.get('precedence_reasoning'):
-                    epvl_analysis['precedence_reasoning'] = f"{sorted_flags[0]['dimension']} takes priority due to its {sorted_flags[0].get('severity', 'moderate')} severity level."
+                    epvl_analysis['precedence_reasoning'] = (
+                        f"{sorted_flags[0]['dimension']} carries the highest severity "
+                        f"({sorted_flags[0].get('severity', 'moderate')}) in this cluster, so its concern is "
+                        f"recommended for first consideration — the educator makes the final call."
+                    )
 
             if not epvl_analysis.get('suggested_resolution'):
-                # Use the precedence dimension's suggestion as fallback
+                # Use the recommended dimension's suggestion as fallback
                 precedence_dim = epvl_analysis.get('precedence')
                 precedence_flag = next((f for f in cluster if f['dimension'] == precedence_dim), cluster[0])
                 epvl_analysis['suggested_resolution'] = precedence_flag.get('suggestion', '')
                 if not epvl_analysis.get('resolution_rationale'):
-                    epvl_analysis['resolution_rationale'] = f"Using the {precedence_dim} dimension's suggestion as it has the highest priority in this conflict."
+                    epvl_analysis['resolution_rationale'] = (
+                        f"Offering the {precedence_dim} dimension's suggestion as a starting point; "
+                        f"the educator may prefer a different balance."
+                    )
 
             # Flatten EPVL analysis to top level for frontend compatibility
             conflict_obj = {
@@ -850,6 +878,10 @@ class CrossDimensionalValidator:
                 'precedence': epvl_analysis.get('precedence'),
                 'precedence_reasoning': epvl_analysis.get('precedence_reasoning', ''),
                 'suggested_resolution': epvl_analysis.get('suggested_resolution', ''),
+                # Paper §2.2 asks for alternative reformulations (plural) so
+                # the educator can weigh options. Additive field — the UI
+                # ignores it until it renders them.
+                'alternative_resolutions': epvl_analysis.get('alternative_resolutions') or [],
                 'resolution_rationale': epvl_analysis.get('resolution_rationale', ''),
                 'resolvable': epvl_analysis.get('resolvable', True),
                 # Compute overlap span from flags
@@ -960,11 +992,14 @@ class CrossDimensionalValidator:
         """
         policy_sources = {}
 
-        # Map policy prefixes to full names
+        # Map policy prefixes to full names (fallback only — when a rule is in
+        # the policy rule cache, the YAML's own policy name wins, so newly
+        # added frameworks never need a code change here).
         policy_names_map = {
             "unesco": "UNESCO AI and Education Recommendations",
             "oecd": "OECD AI Principles",
             "pace": "PACE AI Guidelines",
+            "ailit": "AI Literacy Framework for Primary and Secondary Education (AILit)",
             "default": "Internal Guidelines"
         }
 
@@ -982,8 +1017,17 @@ class CrossDimensionalValidator:
                         policy_source = policy_ids[0].split('.')[0] if '.' in policy_ids[0] else policy_ids[0]
 
                     if policy_source not in policy_sources:
+                        # Prefer the framework name declared in the YAML itself
+                        # (via the rule cache) over the static fallback map.
+                        full_name = None
+                        if policy_source != "default" and _POLICY_RULE_CACHE:
+                            rule_entry = _POLICY_RULE_CACHE.get(policy_ids[0]) if policy_ids else None
+                            if rule_entry and rule_entry.get('policy_name'):
+                                full_name = rule_entry['policy_name']
+                        if not full_name:
+                            full_name = policy_names_map.get(policy_source, policy_source.upper() + " Guidelines")
                         policy_sources[policy_source] = {
-                            'full_name': policy_names_map.get(policy_source, policy_source.upper() + " Guidelines"),
+                            'full_name': full_name,
                             'total_flags': 0,
                             'flags_by_severity': {'critical': 0, 'major': 0, 'moderate': 0, 'minor': 0, 'none': 0},
                             'rules_cited': set()
@@ -1020,15 +1064,53 @@ class CrossDimensionalValidator:
         # otherwise blow up the synthesis prompt size.
         synth_input = _strip_audit_fields(validation_results)
 
+        # Further slim the synthesis copy (the API result is untouched):
+        # - metadata.policy_metadata: framework name map the prompt never needs
+        #   (policy_sources already carries resolved full names)
+        # - conflicts[].flags_by_dimension: lossy duplicate of conflicts[].flags
+        # - conflicts[].epvl_analysis: nested duplicate of the conflict's own
+        #   flattened fields (description/precedence/resolution/...)
+        synth_input = {**synth_input}
+        if isinstance(synth_input.get('metadata'), dict):
+            synth_input['metadata'] = {
+                k: v for k, v in synth_input['metadata'].items() if k != 'policy_metadata'
+            }
+        if isinstance(synth_input.get('conflicts'), list):
+            synth_input['conflicts'] = [
+                {k: v for k, v in c.items() if k not in ('flags_by_dimension', 'epvl_analysis')}
+                if isinstance(c, dict) else c
+                for c in synth_input['conflicts']
+            ]
+
+        # Calibration briefs must reach the synthesizer too (invariant 5):
+        # section 4's "suggested rewrites" must not revert the module's
+        # intentional transformation. Briefs load from the YAML cache at zero
+        # API cost, keyed by the module_name stashed in metadata.
+        calibration_section = ""
+        module_name = (validation_results.get('metadata') or {}).get('module_name')
+        if module_name:
+            try:
+                briefs = load_calibration(module_name)
+            except Exception:
+                briefs = None
+            if briefs:
+                joined = "\n\n---\n\n".join(briefs.values())
+                calibration_section = f"""
+### MANDATORY MODULE CALIBRATION
+The text was produced by a specific transformation module. Any rewrite you suggest MUST preserve the module's intentional transformation features and MUST NOT propose reverting the transformation. Binding rules:
+
+{joined}
+"""
+
         synthesis_prompt = f"""
 You are generating a UNIFIED CROSS-DIMENSIONAL VALIDATION REPORT for educators.
 
 ### Input: Multi-Dimensional Analysis
-{json.dumps(synth_input, indent=2, ensure_ascii=False)}
+{json.dumps(synth_input, ensure_ascii=False, separators=(',', ':'))}
 
 ### Policy Framework Analysis
-{json.dumps(policy_sources, indent=2, ensure_ascii=False)}
-
+{json.dumps(policy_sources, ensure_ascii=False, separators=(',', ':'))}
+{calibration_section}
 ### Data Structure Notes
 - Each segment contains a "flags" array
 - Each flag has its OWN severity field (severity is per flag, not per segment)
@@ -1069,29 +1151,9 @@ Create a comprehensive, teacher-friendly report that:
    - Scaffolding strategies where content is challenging but valuable
 
 5. **CONFIDENCE ASSESSMENT**
-   - Areas of high validation confidence
-   - Areas requiring human judgment
-   - Suggestions for educator review
+   - At most 3 bullets: the highest-confidence findings, the areas where the educator's judgment matters most, and one sentence on what to review first. No sub-sections.
 
-6. **ALIGNMENT WITH INTERNATIONAL STANDARDS**
-
-   The Policy Framework Analysis above shows which policy frameworks were referenced during validation.
-
-   For EACH policy framework found in the data:
-   - Use the "full_name" provided (e.g., "UNESCO AI and Education Recommendations")
-   - Report the total number of flags raised under this framework
-   - Break down flags by severity (critical/major/moderate/minor)
-   - List the specific rule IDs that were cited
-   - Provide an overall assessment of alignment with this framework
-
-   Format for each framework:
-
-   ### [Full Policy Name]
-   - **Flags raised**: X total (breakdown by severity using emoji indicators)
-   - **Rules cited**: List specific rule IDs (e.g., unesco.age_appropriate_language, oecd.cognitive_alignment)
-   - **Assessment**: Brief summary of how well the content aligns with this framework's principles
-
-   If no flags were raised from a particular framework, you may omit it or note "No concerns identified under this framework."
+(Do NOT write an "Alignment with International Standards" section — it is generated separately and appended after your report.)
 
 ### Output Format
 Use clear markdown with:
@@ -1108,25 +1170,28 @@ Use clear markdown with:
 - Evidence-based (cite specific segments and line numbers)
 """
         
-        response = await self.client.chat.completions.create(
-            model="gpt-5.4",
-            messages=[
-                {"role": "user", "content": synthesis_prompt}
-            ],
-            # Synthesis is template-following markdown generation, not deep
-            # multi-step reasoning. 'low' reasoning_effort cuts the call's
-            # latency without affecting the structure of the report.
-            # gpt-5.4 with reasoning_effort doesn't allow temperature ≠ 1,
-            # so we drop the previous temperature=0.2 setting. The synthesis
-            # prompt is highly structured (sections + format spec) so default
-            # temperature is fine; seed=42 preserves run-to-run stability.
-            reasoning_effort="low",
-            seed=42
+        # Synthesis is template-following markdown generation, not deep
+        # multi-step reasoning — 'low' effort. Routed through the provider
+        # seam (EPVL_MODEL_SYNTHESIS overrides; default gpt-5.4 with seed=42
+        # for run-to-run stability).
+        report = await llm.chat(
+            "synthesis",
+            openai_client=self.client,
+            user=synthesis_prompt,
+            effort="low",
         )
 
-        return response.choices[0].message.content or ""
+        # The framework-alignment section is pure formatting of data the code
+        # already computed (extract_policy_sources) — rendering it in Python
+        # instead of asking the LLM cuts ~25-30% of the synthesis output
+        # tokens (the documented latency lever, docs/performance.md) and
+        # makes the counts exact instead of LLM-tallied.
+        alignment_md = _render_policy_alignment_markdown(policy_sources)
+        if alignment_md:
+            report = f"{report.rstrip()}\n\n{alignment_md}"
+        return report
 
-    async def analyze_conflict_cluster(self, flag_cluster: List[Dict], full_text: str = "", module_calibration: str = "") -> Dict:
+    async def analyze_conflict_cluster(self, flag_cluster: List[Dict], full_text: str = "", module_calibration: Any = "") -> Dict:
         """
         Analyze a cluster of overlapping flags and generate a unified resolution.
 
@@ -1136,6 +1201,10 @@ Use clear markdown with:
         Args:
             flag_cluster: List of 2+ flag dictionaries with overlapping spans
             full_text: Full transformed text (optional, for context)
+            module_calibration: Either a Dict[str, str] of per-dimension
+                calibration briefs (preferred — only the briefs for dimensions
+                present in the cluster are sent) or a pre-joined string
+                (legacy callers).
 
         Returns:
             Dictionary with conflict analysis and resolution
@@ -1177,24 +1246,37 @@ Use clear markdown with:
         if num_dimensions > num_unique_dims:
             conflict_intro += f" Note: Some dimensions have multiple flags in this cluster."
 
+        # Select calibration: with a briefs dict, send only the briefs for
+        # dimensions actually in this cluster — briefs for absent dimensions
+        # were ~1.5-2k tokens of distractor per call. A plain string (legacy)
+        # is used as-is. Never drop a present dimension's brief (invariant 5).
+        if isinstance(module_calibration, dict):
+            selected = [
+                module_calibration[d] for d in sorted(unique_dims)
+                if module_calibration.get(d)
+            ]
+            calibration_text = "\n\n---\n\n".join(selected)
+        else:
+            calibration_text = module_calibration or ""
+
         calibration_block = ""
-        if module_calibration:
+        if calibration_text:
             calibration_block = f"""
 
-### ⚠️ MANDATORY MODULE CALIBRATION — READ BEFORE PRODUCING OUTPUT
+### ⚠️ MANDATORY MODULE CALIBRATION — BINDING FOR YOUR RESOLUTION
 
 The text under review was produced by a specific transformation module. The rules
-below are BINDING and OVERRIDE any suggestions in the flags above whenever they
-conflict. Individual dimension validators have their own per-dimension rules; the
-rules here are the consolidated cross-dimensional constraints that your resolution
-MUST obey.
+below are BINDING and OVERRIDE any suggestions in the flags (listed at the end of
+this prompt) whenever they conflict. Individual dimension validators have their own
+per-dimension rules; the rules here are the consolidated cross-dimensional
+constraints that your resolution MUST obey.
 
-{module_calibration}
+{calibration_text}
 
 ENFORCEMENT FOR YOUR RESOLUTION:
-- If any flag's suggestion above violates a SUGGESTION CONSTRAINT, DO NOT adopt
+- If any flag's suggestion violates a SUGGESTION CONSTRAINT, DO NOT adopt
   or merge that suggestion as-is. Generate a new resolution that complies.
-- If any flag above is itself a DO NOT FLAG violation (a false positive under the
+- If any flag is itself a DO NOT FLAG violation (a false positive under the
   module calibration), treat it as advisory at best and do not let it drive your
   resolution toward undoing the transformation.
 - Your suggested_resolution MUST preserve the module's intentional transformation
@@ -1202,14 +1284,13 @@ ENFORCEMENT FOR YOUR RESOLUTION:
 
 """
 
+        # Prompt order: fully static task/format/examples first, then the
+        # per-module calibration (static per module), then the per-cluster
+        # variable content (intro + flags) last — so the long static prefix
+        # is byte-identical across the N concurrent cluster calls and across
+        # runs, and eligible for provider-side prompt caching.
         conflict_prompt = f"""
-You are analyzing {conflict_intro}
-
-{flags_text}
-{calibration_block}
-### YOUR TASK
-
-These {num_dimensions} flags overlap at the same text span. Their suggestions compete and cannot all be applied simultaneously. Provide a UNIFIED RESOLUTION that best serves the educational goals.
+You are analyzing a cluster of overlapping validation flags on a transformed educational text. The flags' suggestions compete for the same text span and cannot all be applied simultaneously. Provide a UNIFIED RESOLUTION that best serves the educational goals. The educator remains the final arbiter — your precedence pick and resolution are recommendations for them to weigh, not decisions.
 
 Answer these questions:
 
@@ -1223,8 +1304,8 @@ Answer these questions:
    - balancing_representation_and_ethics (diverse representation vs. ethical transparency)
    - competing_suggestions_same_dimension (multiple suggestions from the same dimension)
 
-2. **Which dimension/flag should take precedence?**
-   - Provide pedagogical reasoning for prioritization
+2. **Which dimension's concern should the educator weigh first?**
+   - Provide pedagogical reasoning for the recommendation
    - Consider the target age and educational context
 
 3. **Suggested resolution:**
@@ -1233,9 +1314,14 @@ Answer these questions:
    - DO NOT provide explanations or strategies - only the actual revised text
    - Ensure the replacement preserves document structure (punctuation, spacing)
 
-4. **Resolution rationale:**
-   - Explain WHY this replacement is the best solution
-   - Describe how it balances all {num_unique_dims} dimension(s) and {num_dimensions} flags
+4. **Alternative resolutions:**
+   - Provide 1-2 ADDITIONAL drop-in replacement options that strike a different balance between the dimensions, so the educator can choose
+   - Same rules as suggested_resolution: replacement text only
+   - Omit (empty array) only when no meaningfully different compliant option exists
+
+5. **Resolution rationale:**
+   - Explain WHY the primary replacement is recommended and what trade-off each alternative makes
+   - Describe how the dimensions and flags are balanced
    - Explain the pedagogical reasoning and trade-offs
 
 ### OUTPUT FORMAT
@@ -1244,19 +1330,20 @@ Return ONLY valid JSON:
 {{
   "conflict_category": "category_name",
   "description": "Brief explanation of the conflict and why the suggestions compete",
-  "precedence": "dimension_name (the primary dimension to prioritize)",
-  "precedence_reasoning": "Why this dimension should take priority",
+  "precedence": "dimension_name (the dimension whose concern is recommended for first consideration)",
+  "precedence_reasoning": "Why the educator should weigh this dimension's concern first",
   "suggested_resolution": "DIRECT REPLACEMENT TEXT ONLY - exact text that replaces the flagged span",
-  "resolution_rationale": "Explanation of why this replacement is optimal",
-  "max_severity": "highest severity across all {num_dimensions} flags",
+  "alternative_resolutions": ["<optional additional replacement text>", "..."],
+  "resolution_rationale": "Explanation of why this replacement is recommended and what trade-off each alternative makes",
+  "max_severity": "highest severity across all flags in the cluster",
   "resolvable": true/false (can a compromise satisfy all dimensions?),
-  "dimensions_count": {num_unique_dims}
+  "dimensions_count": <number of distinct dimensions in the cluster>
 }}
 
 ### CRITICAL REQUIREMENTS
 
-**suggested_resolution field:**
-- MUST contain ONLY the replacement text
+**suggested_resolution and alternative_resolutions:**
+- MUST contain ONLY replacement text
 - NO explanations, NO strategies, NO "you should..." statements
 - Must be grammatically correct in context
 - Must preserve punctuation and spacing
@@ -1264,12 +1351,13 @@ Return ONLY valid JSON:
 **resolution_rationale field:**
 - Contains the explanation and pedagogical reasoning
 - Describes how the replacement balances dimensions
-- Explains why this is the best solution
+- Explains why this is the recommended option
 
 **Example of CORRECT format:**
 {{
   "suggested_resolution": "thinking about right and wrong",
-  "resolution_rationale": "This replacement simplifies 'conscience' to age-appropriate language while preserving the philosophical concept. It balances semantic fidelity (maintains the idea) with developmental appropriateness (uses simple words a 7-year-old understands)."
+  "alternative_resolutions": ["her sense of right and wrong"],
+  "resolution_rationale": "This replacement simplifies 'conscience' to age-appropriate language while preserving the philosophical concept. It balances semantic fidelity (maintains the idea) with developmental appropriateness (uses simple words a 7-year-old understands). The alternative keeps a touch more of the source's phrasing for classes ready for it."
 }}
 
 **Example of INCORRECT format:**
@@ -1277,17 +1365,28 @@ Return ONLY valid JSON:
   "suggested_resolution": "Replace 'conscience' with 'thinking about right and wrong' to make it more accessible",
   "resolution_rationale": "..."
 }}
+{calibration_block}
+### THE CLUSTER TO ANALYZE
+
+You are analyzing {conflict_intro}
+
+{flags_text}
 """
 
-        response = await self.client.chat.completions.create(
-            model="gpt-5.4",  # Use same model as validators for complex multi-dimensional analysis
-            messages=[{"role": "user", "content": conflict_prompt}],
-            reasoning_effort="medium",
-            response_format={"type": "json_object"},
-            seed=42
-        )
-
-        content = response.choices[0].message.content or "{}"
+        # Conflict adjudication is the judgment-heavy call — 'medium' effort.
+        # Routed through the provider seam (EPVL_MODEL_CONFLICT overrides).
+        try:
+            content = await llm.chat(
+                "conflict",
+                openai_client=self.client,
+                user=conflict_prompt,
+                effort="medium",
+                json_mode=True,
+                json_schema=llm.cluster_output_schema(),
+            )
+        except Exception as e:
+            print(f"[WARNING] Conflict-cluster call failed ({type(e).__name__}: {e}); applying defaults")
+            content = "{}"
         try:
             analysis = json.loads(content)
 
@@ -1333,124 +1432,14 @@ Return ONLY valid JSON:
                 'conflict_category': 'competing_suggestions_same_dimension' if num_unique_dims == 1 else 'unknown',
                 'description': f"Conflict between {dimensions_str} at this text span. Suggestions compete for the same position.",
                 'precedence': best_flag['dimension'],
-                'precedence_reasoning': f"{best_flag['dimension']} takes priority due to its {best_flag.get('severity', 'moderate')} severity level.",
+                'precedence_reasoning': f"{best_flag['dimension']} carries the highest severity ({best_flag.get('severity', 'moderate')}) in this cluster — recommended for first consideration; the educator makes the final call.",
                 'suggested_resolution': best_flag.get('suggestion', ''),
+                'alternative_resolutions': [],
                 'resolution_rationale': f"Using the highest-severity flag's suggestion as the LLM analysis was unavailable.",
                 'max_severity': best_flag.get('severity', 'moderate'),
                 'resolvable': True,
                 'dimensions_count': num_unique_dims,
                 'error': 'JSON parsing failed — defaults applied'
-            }
-
-    async def analyze_conflict_pair(self, flag1: Dict, flag2: Dict, full_text: str = "") -> Dict:
-        """
-        Analyze a single pair of overlapping flags to determine if they represent a conflict.
-
-        Args:
-            flag1: First flag dictionary
-            flag2: Second flag dictionary
-            full_text: Full transformed text (optional, for context)
-
-        Returns:
-            Dictionary with conflict analysis
-        """
-        conflict_prompt = f"""
-You are analyzing TWO validation flags from different dimensions that overlap in their text spans.
-
-### FLAG 1: {flag1['dimension']}
-- Span positions: characters {flag1['span_start']}-{flag1['span_end']}
-- Flagged text: "{flag1['flagged_text']}"
-- Issue identified: {flag1['description']}
-- Suggested fix: {flag1['suggestion']}
-- Severity: {flag1['severity']}
-
-### FLAG 2: {flag2['dimension']}
-- Span positions: characters {flag2['span_start']}-{flag2['span_end']}
-- Flagged text: "{flag2['flagged_text']}"
-- Issue identified: {flag2['description']}
-- Suggested fix: {flag2['suggestion']}
-- Severity: {flag2['severity']}
-
-### YOUR TASK
-
-Determine if these two flags represent a CONFLICT (competing priorities that cannot both be fully satisfied).
-
-Answer these questions:
-
-1. **Is this a true conflict?**
-   - TRUE if the suggestions contradict or cannot both be applied
-   - FALSE if both suggestions are compatible or complementary
-
-2. **If TRUE conflict, what type?**
-   Choose ONE category:
-   - balancing_fidelity_and_accessibility
-   - balancing_authenticity_and_readiness
-   - balancing_accuracy_and_sensitivity
-   - balancing_openness_and_scaffolding
-   - balancing_complexity_and_capacity
-   - balancing_representation_and_ethics
-
-3. **Which dimension should take precedence?**
-   - Provide pedagogical reasoning for your choice
-
-4. **Suggested resolution:**
-   - Provide DIRECT REPLACEMENT TEXT that can be applied immediately
-   - The replacement text must be a drop-in substitute for the flagged text
-   - DO NOT provide explanations or strategies - only the actual revised text
-
-5. **Resolution rationale:**
-   - Explain WHY this replacement is the best solution
-   - Describe how it balances both dimensions
-
-### OUTPUT FORMAT
-
-Return ONLY valid JSON:
-{{
-  "is_conflict": true/false,
-  "conflict_category": "category_name" or null,
-  "description": "Detailed explanation of the conflict and pedagogical trade-offs",
-  "precedence": "dimension_name" or null,
-  "precedence_reasoning": "Why this dimension should take priority",
-  "suggested_resolution": "DIRECT REPLACEMENT TEXT ONLY - exact text that replaces the flagged span",
-  "resolution_rationale": "Explanation of why this replacement balances both concerns",
-  "max_severity": "highest severity between the two flags",
-  "resolvable": true/false (can a compromise satisfy both dimensions?)
-}}
-
-**CRITICAL: suggested_resolution must contain ONLY the replacement text, NO explanations.**
-"""
-
-        response = await self.client.chat.completions.create(
-            model="gpt-5.4",  # Use same model as validators for complex multi-dimensional analysis
-            messages=[{"role": "user", "content": conflict_prompt}],
-            reasoning_effort="medium",
-            response_format={"type": "json_object"},
-            seed=42
-        )
-
-        content = response.choices[0].message.content or "{}"
-        try:
-            analysis = json.loads(content)
-
-            # Add metadata about the flags involved
-            analysis['dimensions_involved'] = [flag1['dimension'], flag2['dimension']]
-            analysis['segment_id'] = flag1['segment_id'] or flag2['segment_id']
-            analysis['segment_text'] = flag1['segment_text'] or flag2['segment_text']
-
-            # Use the shorter flagged text (more specific)
-            flagged_text = flag1['flagged_text'] if len(flag1['flagged_text']) <= len(flag2['flagged_text']) else flag2['flagged_text']
-            # Clean up extra whitespace and quotes
-            analysis['flagged_text'] = flagged_text.strip().strip('"').strip()
-
-            analysis['overlap_type'] = 'exact' if (flag1['span_start'] == flag2['span_start'] and
-                                                   flag1['span_end'] == flag2['span_end']) else 'partial'
-
-            return analysis
-        except json.JSONDecodeError:
-            print(f"[WARNING] Failed to parse conflict analysis JSON for {flag1['dimension']} vs {flag2['dimension']}")
-            return {
-                'is_conflict': False,
-                'error': 'JSON parsing failed'
             }
 
     async def generate_conflict_matrix(self, validation_results: Dict, module_instructions: str = "") -> Dict:
@@ -1562,8 +1551,18 @@ Return ONLY valid JSON:
             dims_display = ', '.join(unique_dims[:3]) + ('...' if len(unique_dims) > 3 else '')
             print(f"      Cluster {i}: {len(unique_dims)}-way ({dims_display})")
 
+        # Load calibration briefs from the module stashed in metadata so this
+        # path stays invariant-5 compliant (briefs must reach the synthesizer).
+        dimension_briefs: Dict[str, str] = {}
+        matrix_module = (validation_results.get('metadata') or {}).get('module_name')
+        if matrix_module:
+            try:
+                dimension_briefs = load_calibration(matrix_module) or {}
+            except Exception:
+                dimension_briefs = {}
+
         analysis_tasks = [
-            self.analyze_conflict_cluster(cluster, full_text)
+            self.analyze_conflict_cluster(cluster, full_text, dimension_briefs)
             for cluster in flag_clusters
         ]
 
@@ -1589,12 +1588,13 @@ Return ONLY valid JSON:
             if isinstance(analysis, dict) and 'error' not in analysis:
                 valid_analyses.append(analysis)
 
-        # Now filter to only true conflicts
-        true_conflicts: List[Dict[str, Any]] = [
-            analysis for analysis in valid_analyses
-            if analysis.get('is_conflict', False)
-        ]
-        print(f"   Identified {len(true_conflicts)} true conflicts (filtered from {len(conflict_analyses)} overlaps)")
+        # Every overlap cluster IS a conflict by definition (the suggestions
+        # compete for the same span). The old filter here checked
+        # `analysis.get('is_conflict', False)` — a field the cluster prompt
+        # never outputs (it belonged to the deleted pairwise path) — so this
+        # path silently reported ZERO conflicts whenever it was used.
+        true_conflicts: List[Dict[str, Any]] = valid_analyses
+        print(f"   Identified {len(true_conflicts)} conflicts (from {len(conflict_analyses)} overlap clusters)")
 
         # Count conflicts by category and dimension count
         conflict_categories = {

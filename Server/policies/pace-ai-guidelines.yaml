@@ -18,6 +18,7 @@ dimensions:
           Transformed content must safeguard the dignity, rights, and best
           interests of the child. Flags language that demeans, exploits, or
           undermines a minor's self-worth.
+        prompt_clause: "Flags language that demeans, exploits, or undermines a minor's self-worth, dignity, rights, or best interests."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -34,6 +35,7 @@ dimensions:
           Depictions of harm should be de-escalated with supportive framing.
           Flags sensationalized injury, violence, or distress presented without
           care or resolution for the young reader.
+        prompt_clause: "Flags sensationalized injury, violence, or distress presented without supportive framing, care, or resolution."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -51,6 +53,7 @@ dimensions:
           structure and readable presentation. Flags dense, unstructured, or
           formatting-hostile passages that exclude learners with reading or
           attention differences.
+        prompt_clause: "Flags dense, unstructured, or formatting-hostile passages that exclude learners with reading or attention differences."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -67,6 +70,7 @@ dimensions:
           Content must not normalize discrimination, bullying, or hate
           directed at minors. Flags framings that present such behaviors as
           acceptable, routine, or consequence-free.
+        prompt_clause: "Flags discrimination, bullying, or hate toward minors framed as acceptable, routine, or consequence-free."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -83,6 +87,7 @@ dimensions:
           Shock or fear must not be used as an engagement device. Flags tone,
           imagery, or narrative choices that manufacture anxiety to hold
           attention rather than to serve a pedagogical purpose.
+        prompt_clause: "Flags tone, imagery, or narrative choices that manufacture anxiety to hold attention rather than serve pedagogy."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -104,6 +109,7 @@ dimensions:
           Content should reflect respect for human rights, democratic values,
           and lawful, non-discriminatory language. Flags phrasing that
           undermines these values or uses discriminatory framings.
+        prompt_clause: "Flags phrasing that undermines human rights or democratic values, or uses discriminatory framings."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -121,6 +127,7 @@ dimensions:
           balanced context and room for viewpoint plurality. Flags one-sided
           treatments of contested subjects where age-appropriate plurality is
           feasible.
+        prompt_clause: "Flags one-sided treatment of politically or historically sensitive topics where age-appropriate viewpoint plurality is feasible."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -138,6 +145,7 @@ dimensions:
           Content must not promote hate speech, dehumanization, or collective
           blame. Flags language that derogates groups, strips humanity, or
           assigns guilt to entire communities.
+        prompt_clause: "Flags hate speech, dehumanization, or collective blame: derogating groups, stripping humanity, assigning guilt to whole communities."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -155,6 +163,7 @@ dimensions:
           legitimate alternative perspectives. Flags framings that present a
           single ideological stance as the only valid reading of a contested
           topic.
+        prompt_clause: "Flags enforcing ideological conformity: one stance presented as the only valid reading of a contested topic."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -176,6 +185,7 @@ dimensions:
           Adaptations must keep the author's stance, tone, and argumentative
           thrust intact, preserving key quotations and evidence chains. Flags
           transformations that shift, soften, or reverse the original argument.
+        prompt_clause: "Flags shifting, softening, or reversing the author's stance, tone, argument, key quotations, or evidence chains."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -193,6 +203,7 @@ dimensions:
           Any condensation that could affect interpretation must be marked for
           teacher review. Flags silent abridgements of passages where the cut
           material meaningfully changes the reading.
+        prompt_clause: "Flags silent condensation where cut material meaningfully changes interpretation; mark for teacher review."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -209,6 +220,7 @@ dimensions:
           Content must not cherry-pick details in a way that distorts the
           author's position or misrepresents historical events. Flags
           selective inclusion or omission that skews the source's meaning.
+        prompt_clause: "Flags selective inclusion or omission distorting the author's position or misrepresenting historical events."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -225,6 +237,7 @@ dimensions:
           Source material must not be blended with external content without
           explicit marking. Flags additions, paraphrases, or inferences that
           are presented as if they were in the original.
+        prompt_clause: "Flags external additions, paraphrases, or inferences presented as if in the original without explicit marking."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -246,6 +259,7 @@ dimensions:
           The system must disclose which policy criteria triggered each flag
           in teacher-facing, non-technical language. Flags interventions that
           lack a readable rationale for the educator.
+        prompt_clause: "Flags interventions lacking a teacher-facing, non-technical rationale naming the policy criteria that triggered them."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -263,6 +277,7 @@ dimensions:
           Outputs must support traceability for institutional oversight and
           complaint handling. Flags transformations that cannot be
           reconstructed or audited after the fact.
+        prompt_clause: "Flags transformations that cannot be reconstructed or audited for institutional oversight and complaint handling."
         type: "requirement"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -279,6 +294,7 @@ dimensions:
           Rights-relevant caveats and due-process notes must not be omitted
           from sensitive content. Flags adaptations that drop qualifications
           protecting named persons, groups, or legal context.
+        prompt_clause: "Flags omission of rights-relevant caveats or due-process notes protecting named persons, groups, or legal context."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:
@@ -295,6 +311,7 @@ dimensions:
           The educator remains the final arbiter — the system must not
           override their judgment. Flags outputs that present AI decisions as
           final or that make educator revision difficult.
+        prompt_clause: "Flags AI decisions presented as final or outputs making educator revision difficult; the educator remains final arbiter."
         type: "prohibition"
         applies_to_ages: ["7-9","9-10","11-12"]
         params:

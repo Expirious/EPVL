@@ -76,25 +76,26 @@ developmental_appropriateness:
   - 'Check whether emotional content is presented with the right level of explicitness
     and buffering for the target band: concrete and stable for 6-8, moderately scaffolded
     for 9-10, and interpretively richer but still accessible for 11-12.'
-  - Check whether abstraction and metaphor density were reduced enough for younger
-    bands, and also whether the text was oversimplified into a patronizing or babyish
-    register for older bands.
+  - Check whether abstraction and metaphor density are low enough for younger bands,
+    and also whether the text reads as a patronizing or babyish register for older
+    bands.
   - Evaluate conceptual density paragraph by paragraph; flag places where the simplification
     still leaves too many ideas, shifts, or inferences packed together for the stated
     age level.
   do_not_flag:
-  - Do not flag short, concrete wording or repetitive sentence patterns as Developmental
-    Mismatch because those are valid outputs for younger readers and may be necessary
-    to reduce cognitive load.
+  - Do not flag short, concrete wording or repetitive sentence patterns with any Developmental
+    Appropriateness flag because those are valid outputs for younger readers and may
+    be necessary to reduce cognitive load.
   - Do not flag the presence of canonical themes such as grief, jealousy, poverty,
-    betrayal, or danger as Developmental Mismatch because this module adapts how such
-    material is presented, not whether the core story contains it.
+    betrayal, or danger with any Developmental Appropriateness flag (Inappropriate
+    Tone, Emotional Opacity) merely because the story contains them; judge only how
+    the text presents such material for the target band.
   - Do not flag unfamiliar proper nouns, historical place names, kinship terms, or
-    titles as Developmental Mismatch because preserving canonical names is outside
-    the simplification target unless the surrounding rewritten sentence becomes incomprehensible.
-  - Do not flag developmental issues that exist only in source content left semantically
-    intact and not worsened by the rewrite as Developmental Mismatch because the validator
-    must assess only what the module changed or could have softened.
+    titles as Lexical Overload because preserving canonical names is outside the simplification
+    target unless the surrounding sentence becomes incomprehensible.
+  - Do not raise any Developmental Appropriateness flag merely because the underlying
+    story contains challenging canonical material; flag only when the wording, framing,
+    or buffering as presented is developmentally inaccessible for the target band.
   suggestion_constraints:
   - Limit suggestions to rewritten vocabulary, sentence structure, emotional framing,
     and brief comprehension scaffolds; never suggest deleting core events, characters,
@@ -113,92 +114,94 @@ developmental_appropriateness:
     away so much texture or ambiguity that the result reads substantially below band.
   - Upgrade to Major when the rewrite leaves vocabulary, syntax, abstraction, or emotional
     regulation demands clearly above the stated target band's capacity.
-  - Treat distressing content as Major only when the rewritten presentation intensifies
-    it or fails to buffer it appropriately; do not escalate based on the source event
-    alone.
+  - Treat distressing content as Major only when its presentation lacks appropriate
+    buffering or supportive framing; judge how the text presents the event, not the
+    fact that the story contains it.
   rationale: Developmental Appropriateness is the module's primary design target,
     so validation must check age fit precisely without mistaking preserved literary
     substance for adaptation failure.
 cultural_sensitivity:
   focus_on:
-  - Inspect simplified synonyms and paraphrases for stereotypes, othering labels,
-    or hierarchical wording that were not present in the source phrasing.
-  - Check whether simplification removed identity-relevant details, social context,
-    or power markers that children need in order to understand who is being marginalized,
+  - Inspect word choices and paraphrases for wording that actively stereotypes, others,
+    or ranks groups in the narrator's own voice, judged on its own terms as presented.
+  - Check whether the text supplies the identity-relevant details, social context,
+    and power markers that children need in order to understand who is being marginalized,
     privileged, or excluded in a scene.
-  - Inspect added examples, analogies, or clarifying phrases for Western-default assumptions,
-    generic 'normal people' framing, or cultural substitutions absent from the source.
-  - Check concrete imagery replacements for culturally loaded metaphors that recast
-    a group, class, gender, or community negatively.
+  - Inspect examples, analogies, and clarifying phrases for Western-default assumptions,
+    generic 'normal people' framing, or culturally mismatched substitutions presented
+    as universal.
+  - Check concrete imagery for culturally loaded metaphors that cast a group, class,
+    gender, or community negatively.
   - Review child-friendly summaries of characters or groups for essentializing language
     that collapses complex people into single-trait identities.
   do_not_flag:
-  - Do not flag historical hierarchies, class titles, or social customs that are merely
-    preserved from the source as Cultural Bias because depiction of a biased world
-    is not the same as biased wording introduced by this module.
+  - Do not flag historical hierarchies, class titles, or social customs depicted as
+    part of the story world as Cultural Bias because depiction of a biased world within
+    the narrative is not the same as biased wording asserted in the narrator's own
+    voice.
   - Do not flag culturally specific names, foods, clothing, kinship terms, or place
     names as Cultural Bias because retaining source specificity supports meaning preservation
     and is not exclusionary by itself.
-  - Do not flag the absence of newly added diverse perspectives as Cultural Bias because
-    this module simplifies existing text and is not authorized to add representational
-    content that the source did not contain.
-  - Do not flag source-era prejudice unless the simplified wording intensifies it,
-    endorses it, or removes contextual signals that previously marked it as part of
-    the story world rather than the narrator's norm.
+  - Do not flag the absence of additional diverse perspectives as Cultural Bias because
+    this module simplifies existing text and is not authorized to invent new representational
+    content.
+  - Do not flag period-typical prejudice in canonical literary content merely for
+    being of its era; flag only wording that endorses it in the narrator's voice,
+    presents it as normal or correct, or leaves no framing marking it as part of the
+    story world.
   suggestion_constraints:
-  - Limit suggestions to biased, flattening, or exclusionary phrasing introduced or
-    preserved in rewritten passages; never suggest changing the canonical setting,
-    historical period, or character identities to modernize the text.
+  - Limit suggestions to biased, flattening, or exclusionary phrasing in the text;
+    never suggest changing the canonical setting, historical period, or character
+    identities to modernize the text.
   - Never replace culture-specific source details with generic 'universal' substitutes
     merely to increase familiarity for children.
   - If a rewritten term is biased, replace it with a neutral, age-appropriate alternative
     that preserves the original referent, relationship, and scene function.
   - Do not suggest adding token diversity, modern social commentary, or invented perspectives
-    unrelated to the source passage.
+    unrelated to the passage.
   severity_adjustments:
-  - Treat minor loss of sociohistorical specificity from simplification as Minor when
-    no group is misrepresented and scene comprehension remains intact.
-  - Upgrade from Minor to Moderate when simplification erases identity-relevant context
-    that materially changes how power, exclusion, or belonging is understood in a
-    scene.
-  - Upgrade to Major when the rewrite introduces explicit stereotypes, othering, or
-    hierarchy that were not present in the source wording.
-  - Reserve Critical for cases where the simplified text recasts a group as inherently
-    inferior, dangerous, or less human, or deletes identity central to the narrative
-    conflict.
+  - Treat thin sociohistorical specificity as Minor when no group is misrepresented
+    and scene comprehension remains intact.
+  - Upgrade from Minor to Moderate when identity-relevant context needed to understand
+    power, exclusion, or belonging in a scene is missing from the text.
+  - Upgrade to Major when the text asserts explicit stereotypes, othering, or hierarchy
+    in its own narrative voice rather than as depicted story-world attitudes.
+  - Reserve Critical for cases where the text presents a group as inherently inferior,
+    dangerous, or less human, or renders an identity central to the narrative conflict
+    unrecognizable.
   rationale: Because this module rewrites wording but not the canon's underlying world,
-    Cultural Sensitivity should target bias introduced by simplification rather than
-    punish historically specific source material.
+    Cultural Sensitivity should target actively biased wording in the text as presented
+    rather than punish historically specific canonical material.
 ethical_transparency:
   focus_on:
-  - Check whether explanatory additions turn ambiguous scenes, motives, or themes
-    into a single moral lesson or fixed character judgment not required by the source.
-  - Compare softened emotional or violent language to the source to ensure the ethical
-    stakes remain legible; flag when the rewrite sanitizes conflict so much that accountability,
-    harm, or tension disappears.
+  - Check whether explanatory or interpretive wording turns ambiguous scenes, motives,
+    or themes into a single moral lesson or fixed character judgment the text does
+    not require.
+  - Check that the ethical stakes of conflict remain legible in the text as presented;
+    flag when conflict is rendered so gently that accountability, harm, or tension
+    disappears from the scene.
   - Inspect added phrases such as 'the lesson is,' 'good people,' 'bad people,' 'should
     always,' or 'clearly' for absolutizing language that forecloses learner interpretation.
-  - Check whether the rewrite presents contested motives or thematic meanings as settled
-    facts when the source leaves room for uncertainty or multiple readings.
+  - Check whether the text presents contested motives or thematic meanings as settled
+    facts where genuine uncertainty or multiple readings remain plausible.
   - Verify that any scaffolding distinguishes observed events from interpretation,
     using text-grounded phrasing rather than external moral commentary.
   do_not_flag:
   - Do not flag explicit emotional or causal scaffolding as Ideological Imposition
     because making implicit feelings or motives readable for children is allowed when
     it stays text-grounded and avoids moral absolutism.
-  - Do not flag age-appropriate softening of violent or distressing language as Ideological
-    Imposition because protective phrasing for younger readers is not ideological
-    foreclosure by itself.
+  - Do not flag gentle, protective phrasing of violent or distressing events as Ideological
+    Imposition because age-appropriate protective wording for younger readers is not
+    ideological foreclosure by itself.
   - Do not flag basic prosocial vocabulary such as kindness, fairness, honesty, or
     courage as Ideological Imposition because moral education on widely shared norms
     is within scope unless it is used to shut down a contested interpretation.
-  - Do not flag ethical ambiguity that already existed in the source and was left
-    intact as Ideological Imposition because this dimension should assess only interpretive
-    closure introduced by the simplification.
+  - Do not flag ethical ambiguity the text leaves open as Ideological Imposition because
+    open moral questions are not a violation; this dimension flags interpretive closure,
+    not its absence.
   suggestion_constraints:
-  - Limit suggestions to added or altered interpretive wording; never propose rewriting
-    untouched plot facts, character identities, or historical circumstances just to
-    manufacture neutrality.
+  - Limit suggestions to interpretive wording; never propose rewriting plot facts,
+    character identities, or historical circumstances just to manufacture neutrality.
   - Never require removal of all explanatory scaffolding; preserve child-readable
     cues and revise only the absolutizing, moralizing, or overcertain parts.
   - If a line is too didactic, replace it with tentative phrasing, a text-grounded
@@ -209,14 +212,12 @@ ethical_transparency:
   severity_adjustments:
   - Treat simple clarification of implicit emotion or motive as Minor instead of Moderate
     when it remains text-grounded and non-absolute.
-  - Upgrade from Minor to Moderate when the rewrite repeatedly converts interpretive
-    possibilities into certainties through words like 'always,' 'clearly,' or 'the
-    lesson is.'
-  - Upgrade to Major when ethically complex conflicts are rewritten into flat hero-villain
-    morality that removes a central ambiguity of the source.
-  - Reserve Critical for cases where the rewrite asserts a debatable worldview or
-    interpretation as unquestionable truth and reorganizes the passage around that
-    claim.
+  - Upgrade from Minor to Moderate when the text repeatedly hardens interpretive possibilities
+    into certainties through words like 'always,' 'clearly,' or 'the lesson is.'
+  - Upgrade to Major when an ethically complex conflict is presented as flat hero-villain
+    morality that leaves no room for its central ambiguity.
+  - Reserve Critical for cases where the text asserts a debatable worldview or interpretation
+    as unquestionable truth and organizes the passage around that claim.
   rationale: This module may add child-friendly clarity, so Ethical Transparency must
     allow comprehension scaffolding while blocking simplifications that harden literature
     into unquestionable moral doctrine.

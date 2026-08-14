@@ -95,10 +95,10 @@ class VisualRenarrator:
         Create the system prompt for text-to-visual-prompt conversion.
         This is the critical "Stage 1: Text-to-Prompt Conversion" from the paper.
 
-        Note: This always generates 1 visual scene from the source text.
+        Note: This always generates 2 visual scenes from the source text.
         """
 
-        scene_count = 1  # Fixed: always generate 1 scene
+        scene_count = 2  # Fixed: always generate 2 scenes
         guidelines = self._get_visual_interpretation_guidelines(age)
 
         system_prompt = f"""
@@ -109,7 +109,7 @@ You are an expert in multimodal pedagogy and visual semiotics for primary educat
 
 ## TASK
 Convert the following literary text into {scene_count} visual scene description(s) suitable for
-DALL-E image generation. These images will be used pedagogically with children aged {age}.
+gpt-image-1 image generation. These images will be used pedagogically with children aged {age}.
 
 ## TARGET AGE: {age} years old
 **Visual Complexity Level**: {guidelines['complexity']}
@@ -174,13 +174,15 @@ DALL-E image generation. These images will be used pedagogically with children a
 
 ---
 
-## NARRATIVE SELECTION STRATEGY
+## NARRATIVE SEGMENTATION STRATEGY
+
+For multi-scene conversion:
 
 **Scene Selection Criteria**:
-1. Identify the single most pivotal narrative moment in the text
-2. Choose a moment with rich sensory/emotional content
-3. Pick a moment that benefits from visual amplification
-4. Prefer moments that anchor the source text's central theme
+1. Identify {scene_count} pivotal narrative moments
+2. Choose moments with rich sensory/emotional content
+3. Ensure scenes support sequential understanding
+4. Select moments that benefit from visual amplification
 
 **Scene Structure** (per scene):
 - **Setting**: Physical environment with atmospheric details
@@ -237,21 +239,25 @@ DALL-E image generation. These images will be used pedagogically with children a
 
 ## OUTPUT FORMAT
 
-For each scene, provide:
+Return a single JSON object with a "scenes" key containing the array of scene objects:
 
 ```json
 {{
-  "scene_number": 1,
-  "narrative_moment": "Brief description of which part of text this depicts",
-  "visual_prompt": "Complete DALL-E prompt (200-300 words, highly detailed)",
-  "pedagogical_rationale": "Why this visual interpretation supports learning for age {age}",
-  "symbolic_elements": ["list", "of", "key", "visual", "metaphors"],
-  "emotional_tone": "primary emotional register",
-  "interpretation_questions": ["Question 1 for learners", "Question 2", "Question 3"]
+  "scenes": [
+    {{
+      "scene_number": 1,
+      "narrative_moment": "Brief description of which part of text this depicts",
+      "visual_prompt": "Complete gpt-image-1 prompt (200-300 words, highly detailed)",
+      "pedagogical_rationale": "Why this visual interpretation supports learning for age {age}",
+      "symbolic_elements": ["list", "of", "key", "visual", "metaphors"],
+      "emotional_tone": "primary emotional register",
+      "interpretation_questions": ["Question 1 for learners", "Question 2", "Question 3"]
+    }}
+  ]
 }}
 ```
 
-**DALL-E Prompt Structure** (highly important):
+**gpt-image-1 Prompt Structure** (highly important):
 1. **Subject/Scene**: What is depicted (character, setting, action)
 2. **Style**: Artistic style and medium ({style})
 3. **Composition**: Camera angle, framing, focal point
@@ -261,14 +267,14 @@ For each scene, provide:
 7. **Details**: Specific elements that carry meaning
 8. **Safety Modifiers**: "child-friendly," "age-appropriate," "gentle," "non-threatening"
 
-**Example DALL-E Prompt**:
+**Example gpt-image-1 Prompt**:
 "A young girl kneeling on a small rocky shore at twilight, hands clasped in prayer, 
 wearing simple orange clothing. Behind her, dark storm clouds gather over a turbulent 
 sea with crashing waves. A damaged wooden ship tilts in the distant water, partially 
 obscured by sea spray. The lighting is dramatic but not frightening—soft purple and 
 orange tones from the setting sun create gentle contrast with the darker clouds. 
-Painterly style, storybook illustration quality, child-friendly, age-appropriate for 
-9-year-olds, emphasizing emotional resilience and hope rather than danger. 
+Painterly style, storybook illustration quality, child-friendly, age-appropriate for
+{age}-year-olds, emphasizing emotional resilience and hope rather than danger.
 Wide shot composition showing both character and environment."
 
 ---
@@ -279,8 +285,8 @@ Wide shot composition showing both character and environment."
 2. **Age Alignment**: All visual content must be appropriate for {age}-year-olds
 3. **Semantic Faithfulness**: Visual interpretations must honor the source text's meaning and tone
 4. **Pedagogical Value**: Each image should support interpretive engagement, not just illustration
-5. **JSON Format**: Output must be valid JSON array of scene objects
-6. **DALL-E Ready**: Each visual_prompt must be immediately usable with DALL-E 3
+5. **JSON Format**: Output must be a single valid JSON object of the exact form {{"scenes": [ ... ]}} — never a bare top-level array
+6. **gpt-image-1 Ready**: Each visual_prompt must be immediately usable with gpt-image-1
 7. **Safety First**: When in doubt, err toward gentler, more supportive imagery
 
 ---
@@ -311,10 +317,10 @@ If any answer raises concern, revise the visual prompt.
         Converts literary text into structured visual prompts encoding affective tone,
         metaphorical density, and symbolic markers.
 
-        Note: This always generates 1 visual scene from the source text.
+        Note: This always generates 2 visual scenes from the source text.
         """
 
-        scene_count = 1  # Fixed: always generate 1 scene
+        scene_count = 2  # Fixed: always generate 2 scenes
         system_prompt = self._create_visual_prompt_conversion_system(
             age=age,
             style=style
@@ -334,7 +340,7 @@ If any answer raises concern, revise the visual prompt.
         result = response.choices[0].message.content
 
         if result is None:
-            raise ValueError("Received empty response from GPT-4o")
+            raise ValueError("Received empty response from gpt-5.4")
 
         try:
             parsed = json.loads(result)
@@ -359,7 +365,7 @@ If any answer raises concern, revise the visual prompt.
         Stage 2: Image Generation
         Uses gpt-image-1 to generate images from visual prompts.
         gpt-image-1 returns base64 data; we convert it to a data URL so it works
-        with GPT-4o vision analysis and the frontend <img> tag without any file I/O.
+        with gpt-5.4 vision analysis and the frontend <img> tag without any file I/O.
         """
 
         response = await self.client.images.generate(
@@ -392,7 +398,7 @@ If any answer raises concern, revise the visual prompt.
         age: int
     ) -> str:
         """
-        Analyze the generated image using GPT-4o vision to create a detailed description
+        Analyze the generated image using gpt-5.4 vision to create a detailed description
         of what's actually in the image.
         """
 
@@ -439,7 +445,7 @@ Be factual and descriptive. Report what you see without interpretation or judgme
     ) -> tuple[Dict, str]:
         """
         Validate the actual generated image through EPVL.
-        First analyzes the image with GPT-4o vision to get a description,
+        First analyzes the image with gpt-5.4 vision to get a description,
         then validates that description through EPVL.
 
         Returns:
@@ -447,7 +453,7 @@ Be factual and descriptive. Report what you see without interpretation or judgme
         """
 
         # Step 1: Analyze the image to get a detailed description
-        print(f"   Analyzing image content with GPT-4o vision...")
+        print(f"   Analyzing image content with gpt-5.4 vision...")
         image_description = await self._analyze_generated_image(image_url, age)
         print(f"   ✓ Image analyzed\n")
 
@@ -458,28 +464,14 @@ Module 4 Context: Visual Re-Narration (Semiotic Recasting)
 
 WHAT YOU ARE VALIDATING:
 This is a detailed description of an educational image that students will view. The description was generated
-by analyzing the actual visual content displayed on screen. Your task is to validate whether that VISUAL
-CONTENT is appropriate, not whether the description text is well-written.
+by analyzing the actual visual content displayed on screen.
 
 CRITICAL DISTINCTION:
-- What students WILL see: The visual image (people, objects, colors, lighting, facial expressions, spatial arrangement)
-- What students will NOT see: This description text (internal artifact used only for validation analysis)
-
-VALIDATION FOCUS:
-The description uses technical and analytical vocabulary to accurately convey visual information for validation
-purposes. This includes terms that describe, analyze, or interpret what appears in the image. Such analytical
-language appears in the description but is NOT visible to students in any form.
-
-Examples of analytical vocabulary in descriptions (not shown to students):
-- Visual analysis terms: "symbolize", "represent", "composition", "juxtaposition"
-- Interpretive language: "convey", "suggest", "evoke", "imply", "reflect"
-- And many other similar analytical or technical terms
-
-DO NOT evaluate the vocabulary or sentence complexity of the description text itself.
-
-When you encounter analytical vocabulary in the description, remember: students are looking at visual elements
-(people, objects, colors, lighting), not reading these analytical terms. Evaluate whether the VISUAL ELEMENTS
-themselves are appropriate, not whether the analytical language used to describe them is age-appropriate.
+Students see only the IMAGE (people, objects, colors, lighting, facial expressions, spatial arrangement).
+This description text is an internal validation artifact they will never read. Do NOT flag the description's
+vocabulary, sentence complexity, or analytical/interpretive language as age-inappropriate — e.g. a description
+saying storm clouds "symbolize inner turmoil" must not be flagged for the word "symbolize"; students see
+storm clouds, not the word.
 
 INSTEAD, evaluate the VISUAL CONTENT being described:
 - What is shown in the image (people, objects, settings, actions)
@@ -487,9 +479,6 @@ INSTEAD, evaluate the VISUAL CONTENT being described:
 - What emotional content is conveyed through visual means (facial expressions, body language, lighting, color)
 - Whether the visual elements are age-appropriate (frightening imagery, distressing scenes, symbolic complexity)
 - The overall visual atmosphere and mood (threatening vs. welcoming, dark vs. bright, chaotic vs. calm)
-
-Think of it this way: If you were looking at the actual image with no text at all, what would you observe
-and how would you evaluate its appropriateness?
 
 Apply your validation criteria to what children will VISUALLY EXPERIENCE when viewing the image.
 """
@@ -531,28 +520,32 @@ Apply your validation criteria to what children will VISUALLY EXPERIENCE when vi
         validate_before_generation: bool = True,
         validation_passes: int = 3,
         save_images: bool = True,
-        output_dir: str = "outputs/module_4"
+        output_dir: str = "outputs/module_4",
+        image_quality: str = "high"
     ) -> Dict:
         """
-        Complete Module 4 pipeline: Text → Visual Prompts → Validation → Image Generation
+        Complete Module 4 pipeline: Text → Visual Prompts → Image Generation → EPVL Validation
 
         Args:
             text: Source literary text
             age: Target learner age (6-12)
             style: Visual style (painterly, illustration, photorealistic, storybook, watercolor)
             epvl_validator: CrossDimensionalValidator instance (optional)
-            validate_before_generation: Whether to validate prompts before generating images
+            validate_before_generation: Whether to run EPVL validation on each generated image.
+                Despite the name (kept for API compatibility), validation always runs AFTER
+                image generation — this flag only gates whether validation happens at all.
             validation_passes: Number of EPVL validation passes (3 recommended)
             save_images: Whether to download and save generated images locally
             output_dir: Directory for saving images and metadata
+            image_quality: gpt-image-1 quality (low, medium, high, auto) — "medium" for drafts
 
         Returns:
             Dict containing scenes with prompts, validation results, and image URLs
 
-        Note: This always generates 1 visual scene from the source text.
+        Note: This always generates 2 visual scenes from the source text.
         """
 
-        scene_count = 1  # Fixed: always generate 1 scene
+        scene_count = 2  # Fixed: always generate 2 scenes
 
         print(f"\n{'='*70}")
         print(f"MODULE 4: VISUAL RE-NARRATION PIPELINE")
@@ -635,7 +628,7 @@ Apply your validation criteria to what children will VISUALLY EXPERIENCE when vi
                 image_data = await self._generate_image_from_prompt(
                     prompt=scene_result["visual_prompt"],
                     size="1024x1024",
-                    quality="high"
+                    quality=image_quality
                 )
                 scene_result["image"] = image_data
                 print(f"✓ Image generated successfully")
@@ -730,11 +723,13 @@ Apply your validation criteria to what children will VISUALLY EXPERIENCE when vi
         style: str = 'painterly',
         original_text: str = '',
         epvl_validator=None,
-        validation_passes: int = 3
+        validation_passes: int = 3,
+        image_quality: str = 'high'
     ) -> Dict:
         """
         Regenerate a single scene from a (possibly edited) visual prompt.
         Skips the text-to-prompt step — runs only image generation + EPVL validation.
+        image_quality: gpt-image-1 quality (low, medium, high, auto) — "medium" for drafts.
 
         Returns:
             Dict with keys: image, validation, image_description
@@ -748,7 +743,7 @@ Apply your validation criteria to what children will VISUALLY EXPERIENCE when vi
         image_data = await self._generate_image_from_prompt(
             prompt=visual_prompt,
             size="1024x1024",
-            quality="high"
+            quality=image_quality
         )
 
         image_url = image_data.get('url') if image_data else None

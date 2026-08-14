@@ -12,19 +12,61 @@ from abc import ABC, abstractmethod
 from typing import Optional, List, Dict, Any
 from openai import AsyncOpenAI
 
+from .tools import llm
 
-def _format_policies_for_prompt(policies: List[Dict[str, Any]]) -> str:
+
+# The canonical age-band vocabulary used by policy `applies_to_ages` lists.
+# A rule tagged with every band applies universally — its ages tag carries no
+# information and is omitted from the rendered prompt line.
+_UNIVERSAL_AGE_BANDS = frozenset({"7-9", "9-10", "11-12"})
+
+
+def _age_bands_for(age: int) -> set:
+    """Map an integer target age onto the policy age-band vocabulary.
+
+    Fail-open by construction: ages below 7 map into the "7-9" band and ages
+    above 12 into "11-12", so no age can ever filter out the whole corpus.
+    Age 9 sits in both "7-9" and "9-10" (the bands overlap by design).
+    """
+    bands = set()
+    if age <= 9:
+        bands.add("7-9")
+    if 9 <= age <= 10:
+        bands.add("9-10")
+    if age >= 11:
+        bands.add("11-12")
+    return bands
+
+
+def _format_policies_for_prompt(policies: List[Dict[str, Any]], age: Optional[int] = None) -> str:
     """
     Render the policy list as compact one-line-per-rule for the validator prompt.
 
-    Each rule emits a single line: `- <id> [<action>, <severity>, ages]: <description>`.
-    Drops the must/must_not clauses — every existing policy file's clauses are
-    one-line restatements of the description, so emitting both was ~50% redundant
-    overhead in the prompt. Drops UI-only fields (name, source_principle,
-    rationale, origin) since those are resolved separately via `resolve_policies`.
+    Each rule emits a single line: `- <id> [<type>, <severity>, <action>]: <clause>`.
+    - Prefers the rule's `prompt_clause` (compact, prompt-facing) over
+      `description` (verbose, rendered verbatim to educators in the UI via
+      `resolve_policies` — never trimmed here).
+    - Drops the must/must_not clauses — every existing policy file's clauses are
+      one-line restatements of the description, so emitting both was ~50% redundant
+      overhead in the prompt. Drops UI-only fields (name, source_principle,
+      rationale, origin) since those are resolved separately via `resolve_policies`.
+    - When `age` is given, rules whose `applies_to_ages` excludes that age are
+      filtered out, and the ages tag is emitted only for non-universal rules
+      (63/63 rules used to carry the identical universal tag — pure noise).
+      Fails open: if filtering would empty a non-empty list, all rules are kept.
     """
     if not policies:
         return "(no rules)"
+
+    if age is not None:
+        bands = _age_bands_for(age)
+        filtered = [
+            r for r in policies
+            if not r.get('applies_to_ages') or bands & set(r['applies_to_ages'])
+        ]
+        # Fail open — never send an empty rule block because of age filtering.
+        if filtered:
+            policies = filtered
 
     lines = []
     for rule in policies:
@@ -33,27 +75,27 @@ def _format_policies_for_prompt(policies: List[Dict[str, Any]]) -> str:
         severity = rule.get('severity') or 'moderate'
         action = rule.get('flag_label') or rule.get('action') or ''
         ages = rule.get('applies_to_ages') or []
-        description = (rule.get('description') or '').strip()
+        clause = (rule.get('prompt_clause') or rule.get('description') or '').strip()
         # Flatten multi-line YAML folded blocks to one line.
-        description = ' '.join(description.split())
+        clause = ' '.join(clause.split())
 
-        # If description is missing, fall back to the must/must_not clauses so
-        # the model still has something to match against.
-        if not description:
+        # If both clause fields are missing, fall back to the must/must_not
+        # clauses so the model still has something to match against.
+        if not clause:
             params = rule.get('params') or {}
             clauses = (params.get('must') or []) + (params.get('must_not') or [])
             if clauses:
-                description = ' '.join(c.strip() for c in clauses)
-            if not description:
-                description = f"({rtype} — no description)"
+                clause = ' '.join(c.strip() for c in clauses)
+            if not clause:
+                clause = f"({rtype} — no description)"
 
         tags = [rtype, severity]
         if action:
             tags.append(action)
-        if ages:
+        if ages and set(ages) != _UNIVERSAL_AGE_BANDS:
             tags.append(f"ages {','.join(ages)}")
         tag_str = ", ".join(tags)
-        lines.append(f"- {rid} [{tag_str}]: {description}")
+        lines.append(f"- {rid} [{tag_str}]: {clause}")
 
     return "\n".join(lines)
 
@@ -141,7 +183,7 @@ class BaseValidator(ABC):
         """
         validation_criteria = self.load_criteria()
         flagging_schema = self.load_flagging_schema()
-        policies_block = _format_policies_for_prompt(policies)
+        policies_block = _format_policies_for_prompt(policies, age=age)
 
         # Calibration block — placed at TOP for primacy; the general criteria that
         # follow are subject to its overrides.
@@ -190,16 +232,20 @@ Under-classify when uncertain; do not stack weak signals.
 </bias_taxonomy>
 """ if uses_bias else ''
 
+        # Cache alignment: everything above <validation_context> (at the very
+        # end of this prompt) is static per (module, dimension, age-band) —
+        # the two per-request variables (target age, language) live in the
+        # tail block so the long shared prefix stays byte-identical across
+        # runs and eligible for provider-side prompt caching.
         system_prompt = f"""
 You are a validator for {self.get_dimension_name()}.
 {calibration_top}
 <global_rules>
-- Perform the validation in {language}.
 - Output valid JSON only.
+- The validation language is specified in <validation_context> at the end of this prompt.
 </global_rules>
 
 <validation_scope>
-<target_age>{age}</target_age>
 <validation_criteria>
 {validation_criteria}
 </validation_criteria>
@@ -237,7 +283,7 @@ Use full-text context when judging; report results per segment; preserve segment
           "span_start": <int — 0-indexed position WITHIN the segment>,
           "span_end": <int — 0-indexed position WITHIN the segment>,
           "flagged_text": "<exact substring; MUST equal segment_text[span_start:span_end]>",
-          "description": "<which rule violated and why, in {language}>",
+          "description": "<which rule violated and why, in the validation language>",
           "suggestion": "<drop-in replacement for flagged_text, grammatical, preserving leading/trailing whitespace>",
           "confidence": <0.0-1.0>,
           "policy_ids": ["<rule_id from <policy_rules>>", ...]{bias_schema_field}
@@ -256,7 +302,11 @@ Use full-text context when judging; report results per segment; preserve segment
 - description MUST name the rule/policy violated and why.
 - If no issues, flags = [].{bias_rule}
 </output_rules>
-{bias_taxonomy_block}"""
+{bias_taxonomy_block}
+<validation_context>
+<target_age>{age}</target_age>
+Perform the validation for a target age of {age}. Write all descriptions and suggestions in {language}.
+</validation_context>"""
 
         return system_prompt
 
@@ -271,7 +321,8 @@ Use full-text context when judging; report results per segment; preserve segment
         pass_num: int,
         original_content: Optional[str] = None,
         module_context: Optional[str] = None,
-        retry: bool = True
+        retry: bool = True,
+        first_activity: Optional[asyncio.Event] = None
     ) -> Dict[str, Any]:
         """
         Single validation pass (async) with pre-segmented text.
@@ -309,75 +360,60 @@ Use full-text context when judging; report results per segment; preserve segment
             for seg in segments
         ])
 
-        # Create user prompt (with or without original content comparison)
+        # Create user prompt (with or without original content comparison).
+        # The passage rides ONCE: the segments are contiguous and in reading
+        # order, so their concatenated Text fields ARE the full transformed
+        # text — a separate <full_text>/<transformed_content> copy was pure
+        # duplication (~250-750 tokens × 12 calls per run).
         if original_content:
             user_prompt = f"""<original_content>
 {original_content}
 </original_content>
 
-<transformed_content>
-{content}
-</transformed_content>
-
 <segments_to_validate>
 {segments_text}
 </segments_to_validate>
 
-Compare each transformed segment to the original content. Use full context from both texts."""
+The segments are contiguous and in reading order; together they form the complete transformed text. Compare each transformed segment to the original content, using full context from both texts."""
         else:
-            user_prompt = f"""<full_text>
-{content}
-</full_text>
-
-<segments_to_validate>
+            user_prompt = f"""<segments_to_validate>
 {segments_text}
 </segments_to_validate>
 
-Validate each segment individually, but use the full text context to inform your judgments."""
+The segments are contiguous and in reading order; together they form the full text. Validate each segment individually, but use that full-text context to inform your judgments."""
 
         try:
-            response = await asyncio.wait_for(
-                client.chat.completions.create(
-                    model="gpt-5.4",
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt}
-                    ],
-                    reasoning_effort=self.get_reasoning_effort(),
-                    max_completion_tokens=16000,
-                    response_format={"type": "json_object"},
-                    seed=42
-                ),
-                timeout=600.0  # 600s — heavy dimensions (many rules + medium reasoning) can run long
+            # Routed through the provider seam (docs/dev-notes.md): default is
+            # the pre-seam gpt-5.4 call; EPVL_MODEL_VALIDATOR can point this
+            # site at Anthropic with prompt caching + strict JSON schema.
+            result_text = await llm.chat(
+                "validator",
+                openai_client=client,
+                system=system_prompt,
+                user=user_prompt,
+                effort=self.get_reasoning_effort(),
+                max_completion_tokens=16000,
+                json_mode=True,
+                json_schema=llm.validator_output_schema(self._uses_bias_taxonomy()),
+                timeout=600.0,  # heavy dimensions (many rules + medium reasoning) can run long
+                first_activity=first_activity,
             )
 
-            # Safely extract content with null checks
-            if response and hasattr(response, 'choices') and response.choices:
-                first_choice = response.choices[0]
-                if first_choice and hasattr(first_choice, 'message'):
-                    message = first_choice.message
-                    if message and hasattr(message, 'content') and message.content:
-                        result_text = message.content.strip()
-
-                        # Parse JSON with error handling
-                        try:
-                            parsed_result = json.loads(result_text)
-                            # Stash the exact prompt + raw model response so the
-                            # cross-dim extractor can persist them onto each flag
-                            # (paper §2.2 audit schema: `prompt`, `LLM_response`).
-                            parsed_result["_prompt"] = (
-                                f"<<<SYSTEM>>>\n{system_prompt}\n\n<<<USER>>>\n{user_prompt}"
-                            )
-                            parsed_result["_raw_response"] = result_text
-                            return parsed_result
-                        except json.JSONDecodeError as e:
-                            self.logger.error(f"[{self.get_dimension_name()} Pass {pass_num}] JSON parse error: {e}")
-                            self.logger.error(f"Received content (first 200 chars): {result_text[:200]}")
-                            raise  # Re-raise to trigger retry logic
-
-            # Response structure was unexpected
-            self.logger.warning(f"[{self.get_dimension_name()} Pass {pass_num}] Unexpected API response structure")
-            raise ValueError("Unexpected API response structure")
+            # Parse JSON with error handling
+            try:
+                parsed_result = json.loads(result_text)
+                # Stash the exact prompt + raw model response so the
+                # cross-dim extractor can persist them onto each flag
+                # (paper §2.2 audit schema: `prompt`, `LLM_response`).
+                parsed_result["_prompt"] = (
+                    f"<<<SYSTEM>>>\n{system_prompt}\n\n<<<USER>>>\n{user_prompt}"
+                )
+                parsed_result["_raw_response"] = result_text
+                return parsed_result
+            except json.JSONDecodeError as e:
+                self.logger.error(f"[{self.get_dimension_name()} Pass {pass_num}] JSON parse error: {e}")
+                self.logger.error(f"Received content (first 200 chars): {result_text[:200]}")
+                raise  # Re-raise to trigger retry logic
 
         except asyncio.TimeoutError as e:
             self.logger.error(f"[{self.get_dimension_name()} Pass {pass_num}] Validation timed out: {e}")
@@ -450,17 +486,47 @@ Validate each segment individually, but use the full text context to inform your
         print(f"[{self.get_dimension_name()}] Using {len(segments)} pre-segmented units")
         print(f"Running {max_passes} passes concurrently...")
 
-        # Create all validation tasks
-        tasks = [
-            self.validate_content(
-                client, age, language, policies, content, segments, i,
-                original_content, module_context
-            )
-            for i in range(max_passes)
-        ]
+        # Stagger: the passes are byte-identical requests, so launching them
+        # all at once means none can hit the provider's prompt cache (a cache
+        # entry only becomes readable once an identical prefix has started
+        # streaming). Fire pass 1 first, wait for the cache entry, then launch
+        # the rest concurrently — passes 2..N then read the cached prefix at
+        # the discounted input rate.
+        #   - anthropic route: wait for pass 1's first streamed event (the
+        #     exact moment the entry becomes readable) + a short grace, capped.
+        #   - openai route: fixed sleep via EPVL_PASS_STAGGER_SECONDS
+        #     (default 4; set 0 to restore fully-simultaneous launch).
+        import os as _os
+        try:
+            stagger = float(_os.getenv("EPVL_PASS_STAGGER_SECONDS", "4"))
+        except ValueError:
+            stagger = 4.0
+        provider, _ = llm.route_for("validator")
 
-        # Run all passes concurrently
-        validated_content = await asyncio.gather(*tasks)
+        def _make_task(i: int, first_activity=None):
+            return self.validate_content(
+                client, age, language, policies, content, segments, i,
+                original_content, module_context, first_activity=first_activity
+            )
+
+        if len(tasks_range := range(max_passes)) > 1 and stagger > 0:
+            if provider == "anthropic":
+                first_activity = asyncio.Event()
+                first = asyncio.ensure_future(_make_task(0, first_activity))
+                try:
+                    await asyncio.wait_for(first_activity.wait(), timeout=30.0)
+                    await asyncio.sleep(1.0)  # grace for the entry to commit
+                except asyncio.TimeoutError:
+                    pass  # don't hold the ensemble hostage — launch anyway
+            else:
+                first = asyncio.ensure_future(_make_task(0))
+                await asyncio.sleep(stagger)
+            rest = await asyncio.gather(*(_make_task(i) for i in tasks_range[1:]))
+            validated_content = [await first] + list(rest)
+        else:
+            validated_content = list(await asyncio.gather(
+                *(_make_task(i) for i in tasks_range)
+            ))
 
         print(f"Completed {len(validated_content)} passes")
         return list(validated_content)
@@ -492,8 +558,35 @@ Validate each segment individually, but use the full text context to inform your
         pass_prompts = [val.get("_prompt") for val in validations if isinstance(val, dict)]
         pass_responses = [val.get("_raw_response") for val in validations if isinstance(val, dict)]
 
-        # Convert list of dicts to JSON strings for the prompt
-        validations_json = json.dumps(sanitized_validations, indent=2, ensure_ascii=False)
+        # Flagless segments contribute nothing to the merge — each one just
+        # echoes its full segment_text × N passes into the prompt. Feed the
+        # merge only segments that carry at least one flag in that pass.
+        merge_input = [
+            {**val, "segments": [
+                s for s in (val.get("segments") or [])
+                if isinstance(s, dict) and s.get("flags")
+            ]}
+            for val in sanitized_validations
+        ]
+
+        # Short-circuit: if no pass flagged anything, there is nothing to
+        # merge — skip the aggregation call entirely (common for Cultural
+        # Sensitivity / Ethical Transparency on clean text).
+        if not any(val["segments"] for val in merge_input):
+            print(f"[{self.get_dimension_name()}] No flags in any pass — skipping aggregation call")
+            return {
+                "segments": [],
+                "_prompt": "(aggregation skipped — no flags in any pass)",
+                "_raw_response": '{"segments": []}',
+                "_pass_prompts": pass_prompts,
+                "_pass_responses": pass_responses,
+            }
+
+        # Convert list of dicts to JSON strings for the prompt (compact
+        # separators — indent=2 inflated the largest prompts by ~10-20%).
+        validations_json = json.dumps(
+            merge_input, ensure_ascii=False, separators=(',', ':')
+        )
 
         prompt = f"""
 You are merging multiple validation results for the same content into one final analysis.
@@ -571,17 +664,21 @@ Produce JSON with the aggregated segments array, matching this shape exactly. Ev
 The bias_categories field is CRITICAL and must NEVER be omitted. It is ALWAYS a JSON array — possibly empty []. Take the union of every merged flag's bias_categories; deduplicate. If every input flag at this span has bias_categories=[], output []. Otherwise output the deduplicated union.
 """
 
-        response = await client.chat.completions.create(
-            model="gpt-5.4",
-            messages=[
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.1,
-            response_format={"type": "json_object"},
-            seed=42
+        # The merge is mechanical rule application (span collapse, max/median/
+        # union) — 'low' reasoning suffices. reasoning_effort and temperature
+        # are mutually exclusive on gpt-5.4 (docs/dev-notes.md), so the old
+        # temperature=0.1 is dropped; seed=42 keeps run-to-run stability.
+        # Reasoning calls need ≥16k completion budget (docs/dev-notes.md).
+        # Routed through the provider seam — EPVL_MODEL_AGGREGATOR overrides.
+        result = await llm.chat(
+            "aggregator",
+            openai_client=client,
+            user=prompt,
+            effort="low",
+            max_completion_tokens=16000,
+            json_mode=True,
+            json_schema=llm.aggregator_output_schema(),
         )
-
-        result = response.choices[0].message.content or "{}"
         parsed = json.loads(result)
         # Safety net: ensure every aggregated flag carries a bias_categories
         # ARRAY (never missing, never a string). Where the aggregator dropped

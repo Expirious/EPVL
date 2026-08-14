@@ -72,14 +72,62 @@ class AgeBasedSimplifier:
             # Default fallback
             return {
                 "band": "General Primary",
+                "reading_stage": "General Primary Development",
                 "vocabulary": "age-appropriate",
                 "syntax": "clear and accessible",
+                "complexity": "moderate, context-appropriate subordination",
                 "emotional_range": "appropriate complexity",
                 "metaphor": "contextually supported",
                 "narrative": "coherent and engaging",
                 "tone": "developmentally aligned"
             }
     
+    def _get_transformation_strategy(self, age: int) -> str:
+        """
+        Returns the transformation strategy section for the target age band.
+        Out-of-range ages map to the nearest band. The example transformations
+        are verbatim from the thesis paper — do not reword them.
+        """
+        if age <= 8:
+            return """### For Ages 6-8: RECONSTRUCTION
+- Break complex sentences into 2-3 simple sentences
+- Replace metaphors with concrete descriptions
+- Make implicit emotions explicit ("He was scared")
+- Use direct speech tags ("said," "asked," "shouted")
+- Remove temporal complexity (flashbacks → linear)
+
+**Example Transformations**:
+- "All lost! To prayers, to prayers! All lost!" → "Everything is gone! Let's pray now!"
+- "led them closer to death" → "made choices that were not safe"
+- "The tempest roars with fury" → "The storm is very loud and scary"
+"""
+        elif age <= 10:
+            return """### For Ages 9-10: SIMPLIFICATION
+- Moderate syntactic reduction (keep some compound sentences)
+- Clarify cultural references with brief context
+- Retain simple metaphors if explained
+- Use accessible synonyms for difficult words
+- Light scaffolding of irony/symbolism
+
+**Example Transformations**:
+- "All lost! To prayers, to prayers! All lost!" → "We've lost everything! Pray quickly!"
+- "led them closer to death" → "led them into great danger"
+- "his heart raged like the storm" → "he was as angry as the stormy sea"
+"""
+        else:
+            return """### For Ages 11-12: CLARIFICATION
+- Preserve complex syntax with strategic clarification
+- Retain figurative language with contextual support
+- Maintain moral ambiguity and interpretive space
+- Use sophisticated vocabulary with scaffolding
+- Keep literary devices (foreshadowing, symbolism, irony)
+
+**Example Transformations**:
+- "All lost! To prayers, to prayers! All lost!" → "Everything is lost! Everyone, to prayers!"
+- "led them closer to death" → "led them closer to their final day"
+- Original metaphors remain largely intact
+"""
+
     def _create_simplification_prompt(
         self,
         age: int,
@@ -92,6 +140,7 @@ class AgeBasedSimplifier:
         """
         
         criteria = self._get_age_band_criteria(age)
+        strategy_section = self._get_transformation_strategy(age)
         preserve = preserve_elements or ["emotional arc", "character motivation", "plot causality"]
         
         system_prompt = f"""
@@ -149,44 +198,9 @@ You MUST preserve:
 
 ---
 
-## TRANSFORMATION STRATEGIES BY AGE
+## TRANSFORMATION STRATEGY
 
-### For Ages 6-8: RECONSTRUCTION
-- Break complex sentences into 2-3 simple sentences
-- Replace metaphors with concrete descriptions
-- Make implicit emotions explicit ("He was scared")
-- Use direct speech tags ("said," "asked," "shouted")
-- Remove temporal complexity (flashbacks → linear)
-
-**Example Transformations**:
-- "All lost! To prayers, to prayers! All lost!" → "Everything is gone! Let's pray now!"
-- "led them closer to death" → "made choices that were not safe"
-- "The tempest roars with fury" → "The storm is very loud and scary"
-
-### For Ages 9-10: SIMPLIFICATION
-- Moderate syntactic reduction (keep some compound sentences)
-- Clarify cultural references with brief context
-- Retain simple metaphors if explained
-- Use accessible synonyms for difficult words
-- Light scaffolding of irony/symbolism
-
-**Example Transformations**:
-- "All lost! To prayers, to prayers! All lost!" → "We've lost everything! Pray quickly!"
-- "led them closer to death" → "led them into great danger"
-- "his heart raged like the storm" → "he was as angry as the stormy sea"
-
-### For Ages 11-12: CLARIFICATION
-- Preserve complex syntax with strategic clarification
-- Retain figurative language with contextual support
-- Maintain moral ambiguity and interpretive space
-- Use sophisticated vocabulary with scaffolding
-- Keep literary devices (foreshadowing, symbolism, irony)
-
-**Example Transformations**:
-- "All lost! To prayers, to prayers! All lost!" → "Everything is lost! Everyone, to prayers!"
-- "led them closer to death" → "led them closer to their final day"
-- Original metaphors remain largely intact
-
+{strategy_section}
 ---
 
 ## OUTPUT REQUIREMENTS

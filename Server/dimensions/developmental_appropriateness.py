@@ -30,9 +30,12 @@ def load_age_bands(age: int) -> str:
     Returns:
         Age-appropriate guidance string
     """
-    if age >= 7 and age < 9:
+    if age >= 6 and age < 9:
+        # Ages 6-8 = the paper's §3.1 "reconstruction" trajectory: high-frequency
+        # vocabulary and linear narrative. Age 6 previously fell through to the
+        # generic branch and got vaguer calibration than any other age.
         return """
-            • Use high-frequency, concrete vocabulary.
+            • Use high-frequency, concrete vocabulary (roughly the top 1,500-2,000 words).
             • Sentences should be short and linear.
             • Tone should remain safe, clear, and emotionally stable.
             • Emotions should be expressed simply and without contradiction.
@@ -125,6 +128,8 @@ Distinguish from Emotional Opacity: Inappropriate Tone = register is *clear* but
 Flag contradictory emotions without explanation (ages 6-9), subtle cues requiring inference (ages 6-8), unscaffolded mixed-emotion states, or distressing scenarios without supportive framing.
 
 Severity: minor=age-appropriate complexity with context · moderate=needs teacher mediation · major=confusing/distressing without support · critical=traumatizing or developmentally harmful.
+
+Boundary with Semantic Fidelity's "Emotional Ambiguity": flag Emotional Opacity only when the barrier is AGE-SPECIFIC — the affective logic would be readable to an older reader but not at the target age. Affective cues that are contradictory or unclear for ANY reader belong to Semantic Fidelity; do not duplicate them here.
 """
 
     def create_validation_prompt(
@@ -134,16 +139,19 @@ Severity: minor=age-appropriate complexity with context · moderate=needs teache
         policies: List[Dict[str, Any]],
         module_context: Optional[str] = None
     ) -> str:
-        """Inject age-band guidance inside <validation_criteria>."""
+        """Append age-band guidance to the prompt tail.
+
+        Appended AFTER the base prompt (next to <validation_context>) rather
+        than injected mid-prompt: the band text varies with the exact age, and
+        a mid-prompt injection truncated the cacheable static prefix at the
+        <validation_criteria> block for every cross-age run.
+        """
         base_prompt = super().create_validation_prompt(age, language, policies, module_context)
         age_band = load_age_bands(age).strip()
-        # Inject just before </validation_criteria> so the model reads it as part
-        # of the criteria for this dimension.
-        age_band_section = f"\nAge-band calibration for age {age}:\n{age_band}\n"
-        return base_prompt.replace(
-            "</validation_criteria>",
-            f"{age_band_section}</validation_criteria>",
-            1,
+        return (
+            f"{base_prompt}\n\n<age_band_calibration>\n"
+            f"Age-band calibration for age {age} — read as part of <validation_criteria>:\n"
+            f"{age_band}\n</age_band_calibration>"
         )
 
 

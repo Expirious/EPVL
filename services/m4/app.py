@@ -47,6 +47,7 @@ class GenerateRequest(BaseModel):
     style: str = "storybook"
     save_images: bool = False
     validation_passes: int = 3
+    image_quality: str = "high"
     job_id: Optional[str] = None
     module: Optional[str] = "module_4_visual_renarration"
 
@@ -57,6 +58,7 @@ class RegenerateRequest(BaseModel):
     style: str = "storybook"
     original_text: str = ""
     validation_passes: int = 3
+    image_quality: str = "high"
     job_id: Optional[str] = None
     module: Optional[str] = "module_4_visual_renarration"
 
@@ -80,6 +82,7 @@ async def generate(req: GenerateRequest):
             validate_before_generation=True,
             validation_passes=req.validation_passes,
             save_images=req.save_images,
+            image_quality=req.image_quality,
         )
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename_prefix = f"visual_age{req.age}_{req.style}_{timestamp}"
@@ -111,6 +114,7 @@ async def regenerate(req: RegenerateRequest):
             original_text=req.original_text,
             epvl_validator=client,
             validation_passes=req.validation_passes,
+            image_quality=req.image_quality,
         )
         return {
             "success": True,
